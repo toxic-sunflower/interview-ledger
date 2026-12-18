@@ -1,0 +1,36 @@
+# AGENTS.md
+
+## 0. Global Rules
+- Source of truth: `docs/specs/`. Read only the slice named in your prompt.
+- Ambiguity: If prompt misses role/spec/IDs, or spec is unclear: STOP and report `AMBIGUITY`.
+- Integrity: Never modify tests to pass. Money = integer minor units (cents). No floats.
+- Workflow: Plan (3 bullets in report) → Code → Tests → `./verify.sh`. If blocked, report `BLOCKED`.
+- Git: Workers NEVER commit. Supervisor commits after acceptance.
+- Files: Write only in your boundary + 1 report file. No scratch files.
+
+## 1. Roles
+Read ONLY your assigned file in `agents/`:
+- Backend Dev → `agents/DEVELOPER_BACKEND.md`
+- Frontend Dev → `agents/DEVELOPER_FRONTEND.md`
+- Integration Dev → `agents/DEVELOPER_INTEGRATION.md`
+- Tester → `agents/TESTER.md`
+- Reviewer → `agents/REVIEWER.md`
+
+## 2. Report Format
+Write to `docs/reports/<component>/task-<ID>.md`:
+- Task ID + covered BR/NFR IDs
+- Files changed
+- Command run + exit code
+- TRX path (from full `./verify.sh` run)
+- Test list (pass/fail)
+- Deviations from spec (`none` if none)
+- Not done / known gaps
+- Proposed commit message (`<TaskID>: <summary>`)
+- Handoff notes
+
+Reviewer: Findings (file:line + severity), Verdict (ACCEPT/REJECT), IDs.
+
+## 3. Definition of Done
+- Done = Prompt items implemented + tests pass + `./verify.sh` exits 0 + report written.
+- Accepted = `./verify.sh` exits 0 (supervisor run) + Reviewer ACCEPT + `git status` matches report.
+- The build never fails. Tester tasks: a red suite on unimplemented behavior is expected (runtime failures only); exit-0 gate applies to Dev tasks.

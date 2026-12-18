@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/source/">
+    <Project Path="source/Ledger.Backend.Api/Ledger.Backend.Api.csproj" />
+    <Project Path="source/Ledger.Backend.Core/Ledger.Backend.Core.csproj" />
+    <Project Path="source/Ledger.Backend.Domain/Ledger.Backend.Domain.csproj" />
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="test/Ledger.Backend.Tests/Ledger.Backend.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,26 @@
+# .NET
+bin/
+obj/
+TestResults/
+.vs/
+.idea/
+
+# Node / Next
+node_modules/
+.next/
+out/
+coverage/
+.env*.local
+*.tsbuildinfo
+.eslintcache
+
+# Local persistence safety net (spec will prefer named volumes)
+data/
+*.db
+*.sqlite
+*.sqlite*
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db

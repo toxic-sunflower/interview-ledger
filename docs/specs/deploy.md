@@ -1,0 +1,77 @@
+# Deploy Specification
+
+Stage 3. Scope: Docker images, Docker Compose, extension of `./verify.sh`. Inputs: `docs/specs/api.md`, `docs/specs/frontend.md` (stub), `docs/specs/verify.md`.
+Source: `docs/CBS_Ledger_Interview_Candidate_BRD_v1_7.docx`, section 6 and section 8.
+README and requirements mapping are written at the final stage, not here.
+
+## 1. Traceability
+
+| ID | Section |
+|----|---------|
+| BRD 6 (compose, ports, clean install, restart) | 2, 3, 4, 5 |
+| BR-10, NFR-01 (persistence across container recreation) | 3, 5.4 |
+| NFR-04 (logs in container output) | 3 |
+| BRD 8 (repeatable test command, TRX) | 5 |
+
+## 2. Layout
+
+- `docker-compose.yml` at the repository root.
+- Dockerfiles: `code/deploy/api.Dockerfile` and `code/deploy/frontend.Dockerfile`. Build contexts are `code/backend` and `code/frontend`. Docker ignore rules live next to the Dockerfiles as `api.Dockerfile.dockerignore` and `frontend.Dockerfile.dockerignore` (excluding `bin`, `obj`, `TestResults`, `node_modules`, `.next`).
+- Command from the repository root: `docker compose up --build -d`.
+
+## 3. Services
+
+### db
+- Image `postgres:17-alpine`.
+- Named volume `ledger_pgdata` mounted at `/var/lib/postgresql/data`.
+- Environment: `POSTGRES_DB=ledger`, `POSTGRES_USER=ledger`, `POSTGRES_PASSWORD=ledger`. These are local, non-secret values written in the compose file (the BRD forbids private credentials).
+- Healthcheck: `pg_isready -U ledger -d ledger`.
+- Port is not published to the host.
+
+### api
+- Built from `code/deploy/api.Dockerfile` (multi-stage: SDK build, ASP.NET runtime image).
+- Published port `8080:8080`. The application listens on `http://+:8080`.
+- Environment: `ConnectionStrings__Ledger=Host=db;Port=5432;Database=ledger;Username=ledger;Password=ledger`, `Ledger__Id=1`, `Api__AllowedOrigins__0=http://localhost:3000`.
+- `depends_on` db with `condition: service_healthy`.
+- Healthcheck: `GET http://localhost:8080/health` returns 200 (the image contains the tool used for the check).
+- Logs go to stdout (NFR-04).
+
+### frontend
+- Built from `code/deploy/frontend.Dockerfile` (multi-stage, Next.js standalone output, non-root user).
+- Build argument `NEXT_PUBLIC_API_URL=http://localhost:8080`.
+- Published port `3000:3000`.
+- `depends_on` api with `condition: service_healthy`.
+
+## 4. Behavior
+
+- Clean installation: a fresh volume is migrated and seeded by the API at startup (engine spec 10.3), so the ledger starts at 100000 minor units.
+- `docker compose down` followed by `docker compose up -d` keeps the data (the volume stays).
+- `docker compose down -v` removes the volume; the next start is a clean installation.
+- If the API starts before the database accepts connections, it fails; the `depends_on` condition prevents this.
+- The three services are the only ones; no extra infrastructure.
+
+## 5. verify.sh extension
+
+Steps 1-4 of `docs/specs/verify.md` stay unchanged and run first. New steps run after them, in this order:
+
+1. Clean start: `docker compose down -v`, then `docker compose up --build -d --wait`.
+2. API smoke (`curl` only, no other tools):
+   - `GET http://localhost:8080/api/ledger` returns 200 and the body equals `{"currency":"EUR","bookedMinor":100000,"reservedMinor":0,"availableMinor":100000}` (spaces ignored).
+   - `POST /api/suspenses` with a unique reference and `amountMinor` 20000 returns 201; the same request again returns 200.
+   - `GET /api/suspenses` contains the reference.
+   - `POST .../commit` returns 200 and the ledger shows booked 80000, reserved 0, available 80000.
+   - `POST /api/suspenses` with a blank reference returns 400.
+   - `POST .../commit` on an unknown reference returns 404.
+3. UI smoke: `GET http://localhost:3000/` returns 200 and the HTML contains every string of the variable `UI_EXPECTED` defined at the top of `verify.sh`. At the stub stage the value is `Ledger`; the frontend final task replaces it with: `Booked balance`, `Reserved balance`, `Available balance`, `Reference`, `Amount`, `Create suspense`.
+4. Persistence: read the ledger body; `docker compose down` (no `-v`); `docker compose up -d --wait`; the ledger body is identical and the transaction from step 2 is still listed.
+5. Clean install: `docker compose down -v`; `docker compose up -d --wait`; the ledger body equals the initial body of step 2.
+6. `docker compose down` at the end (always, also on failure), the volume is removed with `-v` only in steps 1 and 5.
+
+Rules:
+- Each step prints its name; the first failing step stops the script with a non-zero exit code.
+- The script prints the TRX path (`./TestResults/backend.trx`) last, as before.
+- Port conflicts, missing Docker or timeouts produce a clear message. The `--wait` timeout is 120 seconds.
+
+## 6. Open items
+
+None.

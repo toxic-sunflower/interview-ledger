@@ -1,0 +1,123 @@
+# API Specification
+
+Stage 2. Scope: HTTP layer over the ledger engine (`docs/specs/ledger_engine.md`, section 10 is the engine contract) and Swagger. Deployment, UI and load tests are out of scope.
+Source: `docs/CBS_Ledger_Interview_Candidate_BRD_v1_7.docx`, section 7 (the HTTP/JSON contract is fixed).
+
+## 1. Traceability
+
+| ID | Section |
+|----|---------|
+| BR-01..04 | 3 (endpoints) |
+| BR-05 | 4 |
+| BR-06, BR-07 | 5 |
+| BR-08 | 3, 5 |
+| BR-09, BR-10 | 3 (engine guarantees, result returned after commit) |
+| NFR-03 | 4, 6, 7 |
+| NFR-04 | 9 |
+
+## 2. Rules
+
+- C# / .NET, project `Ledger.Backend.Api`. Minimal API.
+- The API holds no business logic: it validates input, calls `ILedgerEngine`, maps the result to HTTP.
+- Money in the API is a JSON integer in cents (`amountMinor`).
+- JSON property names are camelCase. Enums are serialized as strings.
+- Listens on port 8080.
+- The ledger id is taken from configuration (`Ledger:Id`, `long`) and passed to every engine call.
+- A successful response is sent only after the engine call has returned (the operation is durable).
+- Unknown fields in request bodies are ignored.
+
+## 3. Endpoints
+
+| Method and path | Request | Success |
+|---|---|---|
+| `GET /api/ledger` | none | 200, ledger object |
+| `GET /api/suspenses` | none | 200, array of transaction objects |
+| `POST /api/suspenses` | creation object | 201 new, 200 replay; transaction object |
+| `POST /api/suspenses/{reference}/commit` | none | 200; transaction object, including replay |
+| `POST /api/suspenses/{reference}/unwind` | none | 200; transaction object, including replay |
+
+Objects:
+- Ledger: `{"currency":"EUR","bookedMinor":100000,"reservedMinor":0,"availableMinor":100000}`
+- Creation: `{"reference":"TX-001","amountMinor":20000}`
+- Transaction: `{"reference":"TX-001","amountMinor":20000,"status":"Suspense"}`; `status` is `Suspense`, `Committed` or `Unwound`.
+
+Calls:
+- `GET /api/ledger` → `GetLedgerAsync`.
+- `GET /api/suspenses` → `ListTransactionsAsync`; array order as returned by the engine.
+- `POST /api/suspenses` → `SuspenseAsync`.
+- `POST .../commit` → `CommitAsync`; `POST .../unwind` → `UnwindAsync`.
+
+## 4. Input validation
+
+The API validates all client input with FluentValidation before calling the engine. Invalid input returns 400 with the list of invalid fields and messages (section 6), and the engine is not called.
+
+- Body of `POST /api/suspenses` must be a JSON object with `reference` (string) and `amountMinor` (integer).
+- Missing body, empty body, malformed JSON, wrong content type: 400 with a generic message (no parser details).
+- Missing field, `null` field: 400, reported for that field.
+- `reference`: not null, not empty, not whitespace, length at most `Api:MaxReferenceLength` (default 64).
+- `amountMinor`: a JSON integer literal that fits `long`, greater than zero, at most `Api:MaxAmountMinor` (default 100000). A string (`"20000"`), a number with a fraction or exponent (`200.5`, `2e4`), `true`, an object or an array: 400. A value above `long` range: 400.
+- `{reference}` in the path of commit and unwind: not empty, not whitespace, length at most `Api:MaxReferenceLength`. Violation: 400.
+- Each violation produces a message naming the field and the rule (for example `amountMinor must be greater than 0`, `reference must not be empty`).
+- Validation is the only place where client input limits are enforced; the engine only has guard clauses (a thrown guard exception is a bug and becomes 500).
+
+## 5. Result mapping
+
+| Engine result | HTTP | Error `code` |
+|---|---|---|
+| `Created` | 201 | |
+| `Replayed`, `Done`, `LedgerSnapshot`, `TransactionList` | 200 | |
+| `NotFound` (commit, unwind) | 404 | `not_found` |
+| `Conflict(ReferenceReuse)` | 409 | `reference_conflict` |
+| `Conflict(InsufficientFunds)` | 409 | `insufficient_funds` |
+| `Conflict(FinalState)` | 409 | `final_state_conflict` |
+| `LedgerNotFound` | 500 | `internal_error` |
+| any exception | 500 | `internal_error` |
+
+`LedgerNotFound` is a server configuration problem, not a client error.
+
+## 6. Error body
+
+Content type `application/problem+json` (RFC 7807 `ProblemDetails`):
+
+```json
+{"type":"about:blank","title":"Insufficient funds","status":409,"code":"insufficient_funds"}
+```
+
+- 400 additionally contains `errors`: an object from field name (`reference`, `amountMinor`) to an array of messages. For a body that cannot be parsed, `errors` is absent.
+- `code` is one of: `invalid_request`, `not_found`, `reference_conflict`, `insufficient_funds`, `final_state_conflict`, `internal_error`. 400 always uses `invalid_request`.
+- Bodies never contain stack traces, exception messages, SQL, connection strings or parser details (NFR-03). 500 uses the fixed title `Internal error`.
+- Unknown routes and unsupported methods use the default 404 and 405 behavior of ASP.NET Core.
+
+## 7. Exception handling
+
+- A global handler turns any unhandled exception (database failure, timeout, guard exception, cancellation not caused by the client) into 500 `internal_error`. Details go to the log only.
+- The service stays up after any failed request.
+- A failed or invalid request never changes ledger state (engine transactions roll back).
+
+## 8. Swagger
+
+- OpenAPI document at `/swagger/v1/swagger.json`, Swagger UI at `/swagger`. Swashbuckle.AspNetCore.
+- All five endpoints are documented with request and response schemas and every status code from sections 3 and 5.
+- Examples for the creation object and the error body.
+- Swagger is enabled in all environments.
+
+## 9. Logging (NFR-04)
+
+- Serilog writes to the console (container logs). Level from configuration, default `Information`.
+- The API logs its own part: one entry per request with method, path, status code and duration (Serilog request logging). Validation failures (400) and error mappings are visible in these entries.
+- The engine logs financial outcomes (engine spec 10.4). The API does not repeat them.
+- Exceptions caught by the global handler are logged with the exception at `Error` level.
+
+## 10. Configuration and startup
+
+- `ConnectionStrings:Ledger`: PostgreSQL connection string. The API builds `NpgsqlDataSource` from it and registers `ILedgerEngine` (`LedgerEngine`) in DI.
+- `Ledger:Id`, `Api:MaxReferenceLength`, `Api:MaxAmountMinor`, Serilog settings.
+- `Program` is declared `public partial class Program` so that tests can host the application with `WebApplicationFactory<Program>`. All settings can be overridden by configuration (environment variables, in-memory configuration).
+- `GET /health` returns 200 with no body once the application is running.
+- CORS: allowed origins from `Api:AllowedOrigins` (default `http://localhost:3000`), any method and header.
+- At startup, before the application starts listening, the API applies the schema migrations (`LedgerMigrator.Migrate`, engine spec 10.3). If migration fails, the application exits with an error.
+- The ledger with its initial balance (`Ledgers` id 1, EUR; `LedgerState` booked 100000, reserved 0) is created by the seed migration (engine spec 10.3). `Ledger:Id` defaults to 1.
+
+## 11. Open items
+
+None.
