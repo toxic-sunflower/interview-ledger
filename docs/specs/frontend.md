@@ -77,7 +77,7 @@ On page load and on browser refresh the page fetches ledger and transactions fro
 ## 8. Verification (frontend part)
 
 - `npm run lint` and `npm run build` in `code/frontend/` succeed.
-- Browser-level checks against the full application belong to the final testing stage (labels from section 4).
+- Frontend tests without a browser (`npm test`) belong to the final stage (`final.md` section 3).
 
 ## 9. Open items
 

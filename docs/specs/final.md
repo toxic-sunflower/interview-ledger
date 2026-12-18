@@ -1,6 +1,6 @@
 # Final Testing and Delivery Specification
 
-Stage 5. Scope: end-to-end browser tests, final verification, README and requirements mapping. Inputs: all other specs.
+Stage 5. Scope: frontend tests, final verification, README and requirements mapping. Inputs: all other specs.
 Source: `docs/CBS_Ledger_Interview_Candidate_BRD_v1_7.docx`, sections 5 and 8.
 
 ## 1. Traceability
@@ -15,19 +15,16 @@ Source: `docs/CBS_Ledger_Interview_Candidate_BRD_v1_7.docx`, sections 5 and 8.
 
 `UI_EXPECTED` in `./verify.sh` (deploy spec 5.4) is set to: `Booked balance`, `Reserved balance`, `Available balance`, `Reference`, `Amount`, `Create suspense`.
 
-## 3. End-to-end browser tests
+## 3. Frontend tests (no browser)
 
-- Location `code/e2e/` (Node project, Playwright Test, TypeScript). Written by the Tester.
-- Run against the compose stack: UI `http://localhost:3000`, API `http://localhost:8080`.
-- Elements are found by the visible labels of the BRD: `Booked balance`, `Reserved balance`, `Available balance`, `Reference`, `Amount`, `Create suspense`, `Commit`, `Unwind`.
-- Scenarios:
-  - FR-01: the initial page shows €1,000.00 booked, €0.00 reserved, €1,000.00 available (after a clean start).
-  - FR-02: create a suspense; balances change; the transaction is listed.
-  - FR-03/FR-04: reference, amount, status and the `Commit` and `Unwind` buttons are in the same row; commit and unwind change balances and status; final rows have no buttons.
-  - FR-05: insufficient funds, a repeated reference with a different amount and a blank reference each show a meaningful message and leave the balances unchanged; after a page reload the page shows the same state as the API.
-  - Replay: creating the same reference and amount twice shows one row.
-- Tests use unique references and compare balances as deltas, so they do not need a clean database.
-- Run from `./verify.sh` as a new step placed after deploy step 7 and before the final `down` (deploy step 8): `docker run --rm --network host` with the official Playwright image, `code/e2e` mounted, results as JUnit XML in `./TestResults/e2e.xml`. The script prints this path after the TRX path.
+- Location `code/frontend/test/`. Written by the Frontend Tester. Run with `npm test` in `code/frontend/`.
+- Runner: Vitest (`vitest run`), TypeScript, environment `node`. `npm test` runs `vitest run`.
+- No browser, no containers, no running API: the tests call the code directly and mock `fetch`.
+- Scope:
+  - Money: conversion of euro strings to minor units and back, without floating point; invalid input is rejected (spec `frontend.md` 4.2).
+  - API client: the five endpoints, request bodies, normalization of errors by `code` into meaningful messages, no raw response bodies in messages (spec `frontend.md` 5).
+  - FR-05: insufficient funds, a repeated reference with a different amount and a blank reference each produce a meaningful message.
+- Not part of `./verify.sh`.
 
 ## 4. README
 
@@ -39,7 +36,8 @@ Source: `docs/CBS_Ledger_Interview_Candidate_BRD_v1_7.docx`, sections 5 and 8.
 4. **Clean ledger**: `docker compose down -v`, then `docker compose up --build -d --wait`; the ledger starts at 100000 minor units.
 5. **Tests**:
    - Docker only: `docker compose --profile test run --rm tests`; exit code of `dotnet test`; TRX at `./TestResults/backend.trx`.
-   - With the .NET SDK on the host: `./verify.sh`; what it runs (backend build and tests, compose stack, API smoke, logs, UI, persistence, recovery after a hard stop, clean install, e2e); TRX at `./TestResults/backend.trx`, e2e JUnit XML at `./TestResults/e2e.xml`.
+   - With the .NET SDK on the host: `./verify.sh`; what it runs (backend build and tests, compose stack, API smoke, logs, UI, persistence, recovery after a hard stop, clean install); TRX at `./TestResults/backend.trx`.
+   - Frontend tests: `npm test` in `code/frontend/` (no browser, no containers).
    - SDK version: .NET 11 (`dotnet --version` of the build), `LangVersion preview`.
 6. **Amount units**: the `Amount` field in the UI is in euros (`200.00`); the API takes and returns integer minor units (`amountMinor` 20000 is 200.00 EUR).
 7. **Design decisions** (bullets, no class names):

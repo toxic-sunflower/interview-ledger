@@ -89,7 +89,6 @@ suspenses.MapPost("", async (HttpRequest http, RequestValidation validation, ILe
     return ResultMapper.Map(await engine.SuspenseAsync(ledgerId, request.Reference, request.AmountMinor, ct));
 })
     .WithSummary("Create a suspense")
-    .Accepts<CreateSuspenseRequest>("application/json")
     .Produces<TransactionResponse>(201)
     .Produces<TransactionResponse>(200)
     .Produces<ErrorResponse>(400, "application/problem+json")

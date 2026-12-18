@@ -16,6 +16,7 @@ public static class SwaggerSetup
             o.SwaggerDoc("v1", new OpenApiInfo { Title = "Ledger API", Version = "v1" });
             o.SchemaFilter<ExamplesSchemaFilter>();
             o.OperationFilter<ErrorExamplesOperationFilter>();
+            o.OperationFilter<CreateRequestBodyOperationFilter>();
         });
         return services;
     }
@@ -52,6 +53,21 @@ public static class SwaggerSetup
                     ["status"] = 409,
                     ["code"] = "insufficient_funds",
                 }];
+        }
+    }
+
+    // The endpoint reads the body itself so that a wrong content type is a 400, not a 415 from `Accepts`; document the body here.
+    private sealed class CreateRequestBodyOperationFilter : IOperationFilter
+    {
+        public void Apply(OpenApiOperation operation, OperationFilterContext context)
+        {
+            if (context.ApiDescription.RelativePath != "api/suspenses" || context.ApiDescription.HttpMethod != "POST") return;
+            var schema = context.SchemaGenerator.GenerateSchema(typeof(CreateSuspenseRequest), context.SchemaRepository);
+            operation.RequestBody = new OpenApiRequestBody
+            {
+                Required = true,
+                Content = new Dictionary<string, IOpenApiMediaType> { ["application/json"] = new OpenApiMediaType { Schema = schema } },
+            };
         }
     }
 

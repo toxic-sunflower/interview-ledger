@@ -7,7 +7,7 @@ cd "$ROOT"
 SLN="code/backend/Ledger.Backend.slnx"
 API="http://localhost:8080"
 UI="http://localhost:3000"
-UI_EXPECTED=("Ledger")
+UI_EXPECTED=("Booked balance" "Reserved balance" "Available balance" "Reference" "Amount" "Create suspense")
 INITIAL_BODY='{"currency":"EUR","bookedMinor":100000,"reservedMinor":0,"availableMinor":100000}'
 R1="verify-$(date +%s)-$$"
 UNKNOWN="unknown-$R1"
