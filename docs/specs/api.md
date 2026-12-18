@@ -78,13 +78,13 @@ The API validates all client input with FluentValidation before calling the engi
 
 ## 6. Error body
 
-Content type `application/problem+json` (RFC 7807 `ProblemDetails`):
+Content type `application/problem+json`. The body is the typed model `ErrorResponse` (`Type`, `Title`, `Status`, `Code`, `Errors`, `TraceId`), serialized as the real response of every error. The API does not build error bodies from `ProblemDetails.Extensions` or other untyped bags. The JSON shape is the one below:
 
 ```json
 {"type":"about:blank","title":"Insufficient funds","status":409,"code":"insufficient_funds"}
 ```
 
-- Additional standard `ProblemDetails` fields (for example `traceId`) may be present; they carry no internal details.
+- `traceId` is present and carries no internal details.
 - 400 additionally contains `errors`: an object from field name (`reference`, `amountMinor`) to an array of messages. For a body that cannot be parsed, `errors` is absent.
 - `code` is one of: `invalid_request`, `not_found`, `reference_conflict`, `insufficient_funds`, `final_state_conflict`, `internal_error`. 400 always uses `invalid_request`.
 - Bodies never contain stack traces, exception messages, SQL, connection strings or parser details (NFR-03). 500 uses the fixed title `Internal error`.
