@@ -5,7 +5,7 @@
 - Ambiguity: If prompt misses role/spec/IDs, or spec is unclear: STOP and report `AMBIGUITY`.
 - Integrity: Never modify tests to pass. Money = integer minor units (cents). No floats.
 - Workflow: Plan (3 bullets in report) → Code → Tests → `./verify.sh`. If blocked, report `BLOCKED`.
-- Git: Workers NEVER commit. Supervisor commits after acceptance.
+- Git: Workers NEVER commit. Supervisor commits after acceptance. Merge changes only through a pull request unless explicitly instructed otherwise.
 - Files: Write only in your boundary + 1 report file. No scratch files.
 - Language: everything written in the repository is English: specs, tasks, prompts, reports, reviews, code comments, commit messages.
 
