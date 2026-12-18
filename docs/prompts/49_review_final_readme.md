@@ -1,3 +1,3 @@
-Role: Backend Reviewer.
+Role: Integration Reviewer.
 Task: S5-04R (docs/tasks/05-final.md).
 Spec: docs/specs/final.md.

@@ -12,8 +12,8 @@ A2-01, A2-02, A2-03, A2-04, A2-05. Precondition for all: E1-02 is done (the buil
 - Request and response DTOs, FluentValidation validators (spec 4), mapping of engine results to HTTP (spec 5), problem+json error bodies (spec 6), global exception handler (spec 7).
 - Covers: BR-05, NFR-03.
 
-## A2-01R Reviewer: review of A2-01
-- Role: Reviewer. Read-only.
+## A2-01R Backend Reviewer: review of A2-01
+- Role: Backend Reviewer. Read-only.
 - Review only the work of A2-01: its items in this file, its report `docs/reports/*/task-A2-01.md` and the files it changed. Check: compliance of the task items with the spec.
 - Run `./verify.sh` and compare with the report.
 - Report: `docs/reports/review/task-A2-01R.md`: findings (file:line + severity), verdict (ACCEPT/REJECT).
@@ -23,8 +23,8 @@ A2-01, A2-02, A2-03, A2-04, A2-05. Precondition for all: E1-02 is done (the buil
 - The five endpoints (spec 3), DI of `NpgsqlDataSource` and `ILedgerEngine`, configuration (spec 10), migrations at startup, CORS, `/health`, port 8080.
 - Covers: BR-01..04, BR-07, BR-08.
 
-## A2-02R Reviewer: review of A2-02
-- Role: Reviewer. Read-only.
+## A2-02R Backend Reviewer: review of A2-02
+- Role: Backend Reviewer. Read-only.
 - Review only the work of A2-02: its items in this file, its report `docs/reports/*/task-A2-02.md` and the files it changed. Check: compliance of the task items with the spec.
 - Run `./verify.sh` and compare with the report.
 - Report: `docs/reports/review/task-A2-02R.md`: findings (file:line + severity), verdict (ACCEPT/REJECT).
@@ -33,8 +33,8 @@ A2-01, A2-02, A2-03, A2-04, A2-05. Precondition for all: E1-02 is done (the buil
 - Role: Backend Dev.
 - OpenAPI document and Swagger UI (spec 8).
 
-## A2-03R Reviewer: review of A2-03
-- Role: Reviewer. Read-only.
+## A2-03R Backend Reviewer: review of A2-03
+- Role: Backend Reviewer. Read-only.
 - Review only the work of A2-03: its items in this file, its report `docs/reports/*/task-A2-03.md` and the files it changed. Check: compliance of the task items with the spec.
 - Run `./verify.sh` and compare with the report.
 - Report: `docs/reports/review/task-A2-03R.md`: findings (file:line + severity), verdict (ACCEPT/REJECT).
@@ -44,8 +44,8 @@ A2-01, A2-02, A2-03, A2-04, A2-05. Precondition for all: E1-02 is done (the buil
 - Serilog to console and request logging (spec 9).
 - Covers: NFR-04.
 
-## A2-04R Reviewer: review of A2-04
-- Role: Reviewer. Read-only.
+## A2-04R Backend Reviewer: review of A2-04
+- Role: Backend Reviewer. Read-only.
 - Review only the work of A2-04: its items in this file, its report `docs/reports/*/task-A2-04.md` and the files it changed. Check: compliance of the task items with the spec.
 - Run `./verify.sh` and compare with the report.
 - Report: `docs/reports/review/task-A2-04R.md`: findings (file:line + severity), verdict (ACCEPT/REJECT).
@@ -55,7 +55,7 @@ A2-01, A2-02, A2-03, A2-04, A2-05. Precondition for all: E1-02 is done (the buil
 - Findings of `docs/reports/review/task-A2-05R.md`: CORS middleware before the exception handler (spec 10), body size limit and handling of body read errors as 400 (spec 4). The spec changes for the empty path segment and `traceId` need no code.
 - Done: `./verify.sh` exits 0.
 
-## A2-05 Reviewer (whole stage)
-- Role: Reviewer. Read-only.
+## A2-05 Backend Reviewer (whole stage)
+- Role: Backend Reviewer. Read-only.
 - Review spec compliance, error bodies leak no internals (NFR-03), validation, result mapping, no business logic in the API.
 - Report: findings (file:line + severity), verdict.

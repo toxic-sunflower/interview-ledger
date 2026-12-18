@@ -18,6 +18,7 @@ Read ONLY your assigned file in `agents/`:
 - Backend Reviewer → `agents/REVIEWER_BACKEND.md`
 - Frontend Reviewer → `agents/REVIEWER_FRONTEND.md`
 - Integration Reviewer → `agents/REVIEWER_INTEGRATION.md`
+
 ## 2. Report Format
 Write to `docs/reports/<component>/task-<ID>.md`:
 - Task ID + covered BR/NFR IDs

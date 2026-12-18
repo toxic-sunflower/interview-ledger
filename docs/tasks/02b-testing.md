@@ -7,8 +7,8 @@ Each task `<ID>` is followed by its review `<ID>R`. The next task starts only af
 
 T2-01, T2-02, T2-03. Precondition: stage 2 accepted (A2-05). The tests are red until the API and the engine work end to end; the build must pass.
 
-## T2-01 Tester: API functional tests
-- Role: Tester. Boundary: `code/backend/test/**`.
+## T2-01 Backend Tester: API functional tests
+- Role: Backend Tester. Boundary: `code/backend/test/**`.
 - Do not read `code/backend/source/**`.
 - Spec sections 2, 3, 4.1, 4.2, 4.3, 4.4.
 - Covers: BR-01..10, NFR-03.
@@ -19,8 +19,8 @@ T2-01, T2-02, T2-03. Precondition: stage 2 accepted (A2-05). The tests are red u
 - Run `./verify.sh` and compare with the report.
 - Report: `docs/reports/review/task-T2-01R.md`: findings (file:line + severity), verdict (ACCEPT/REJECT).
 
-## T2-02 Tester: load test
-- Role: Tester.
+## T2-02 Backend Tester: load test
+- Role: Backend Tester.
 - Spec section 5.
 - Covers: NFR-02.
 
