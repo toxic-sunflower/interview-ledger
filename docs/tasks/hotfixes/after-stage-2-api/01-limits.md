@@ -12,8 +12,8 @@ After this task its review `HF2-01R` follows; the next task starts only after `A
 - Done: the check above is run and its output is in the report; `./verify.sh` exits 0.
 - Covers: BR-06.
 
-## HF2-01R Reviewer: review of HF2-01
-- Role: Reviewer. Read-only.
+## HF2-01R Backend Reviewer: review of HF2-01
+- Role: Backend Reviewer. Read-only.
 - Review only the work of HF2-01: its items in this file, its report `docs/reports/*/task-HF2-01.md` and the files it changed. Check against the spec above and the Done line.
 - Run `./verify.sh` and compare with the report.
 - Report: `docs/reports/review/task-HF2-01R.md`: findings (file:line + severity), verdict (ACCEPT/REJECT).
