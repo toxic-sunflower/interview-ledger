@@ -176,13 +176,16 @@ export default function Home() {
 
       {errorMessage && <p role="alert">{errorMessage}</p>}
 
-      {isLoading && ledger === null ? (
-        <p>Loading...</p>
-      ) : ledger === null ? (
-        <button type="button" onClick={retryLoad}>
-          Retry
-        </button>
-      ) : (
+      {ledger === null &&
+        (isLoading ? (
+          <p>Loading...</p>
+        ) : (
+          <button type="button" onClick={retryLoad}>
+            Retry
+          </button>
+        ))}
+
+      {
         <>
           <section aria-labelledby="create-heading" className="panel">
             <h2 id="create-heading">Create suspense</h2>
@@ -233,7 +236,7 @@ export default function Home() {
                   </p>
                 )}
               </div>
-              <button disabled={isMutating} type="submit">
+              <button disabled={isMutating || ledger === null} type="submit">
                 Create suspense
               </button>
             </form>
@@ -244,15 +247,15 @@ export default function Home() {
             <dl className="balances">
               <div>
                 <dt>Booked balance</dt>
-                <dd>{minorToEuros(ledger.bookedMinor)}</dd>
+                <dd>{ledger ? minorToEuros(ledger.bookedMinor) : "—"}</dd>
               </div>
               <div>
                 <dt>Reserved balance</dt>
-                <dd>{minorToEuros(ledger.reservedMinor)}</dd>
+                <dd>{ledger ? minorToEuros(ledger.reservedMinor) : "—"}</dd>
               </div>
               <div>
                 <dt>Available balance</dt>
-                <dd>{minorToEuros(ledger.availableMinor)}</dd>
+                <dd>{ledger ? minorToEuros(ledger.availableMinor) : "—"}</dd>
               </div>
             </dl>
           </section>
@@ -320,7 +323,7 @@ export default function Home() {
             )}
           </section>
         </>
-      )}
+      }
     </main>
   );
 }

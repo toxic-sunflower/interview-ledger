@@ -1,5 +1,7 @@
 # Ledger
 
+## Overview
+
 A single-currency (EUR) ledger with suspense transactions: create, commit, unwind. Stack: ASP.NET Core, PostgreSQL, Dapper, Next.js.
 
 ## Requirements

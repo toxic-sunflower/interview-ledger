@@ -18,8 +18,9 @@ Source: `docs/CBS_Ledger_Interview_Candidate_BRD_v1_7.docx`, sections 5 and 8.
 ## 3. Frontend tests (no browser)
 
 - Location `code/frontend/test/`. Written by the Frontend Tester. Run with `npm test` in `code/frontend/`.
-- Runner: Vitest (`vitest run`), TypeScript, environment `node`. `npm test` runs `vitest run`.
-- No browser, no containers, no running API: the tests call the code directly and mock `fetch`.
+- Runner: Vitest (`vitest run`), TypeScript, environment `node` for money and API client tests; environment `jsdom` (with Testing Library) only for the page tests in `page.test.tsx`. `npm test` runs `vitest run`.
+- No browser, no containers, no running API: the tests call the code directly and mock `fetch`. jsdom is not a browser.
+- Test dependencies in `package.json` (`vitest`, `jsdom`, `@testing-library/*`) have exact versions, no `^`.
 - Scope:
   - Money: conversion of euro strings to minor units and back, without floating point; invalid input is rejected (spec `frontend.md` 4.2).
   - API client: the five endpoints, request bodies, normalization of errors by `code` into meaningful messages, no raw response bodies in messages (spec `frontend.md` 5).
