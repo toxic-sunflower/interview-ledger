@@ -13,7 +13,7 @@ Source: `docs/CBS_Ledger_Interview_Candidate_BRD_v1_7.docx`, sections 5 and 8.
 
 ## 2. UI smoke strings
 
-`UI_EXPECTED` in `./verify.sh` (deploy spec 5.3) is set to: `Booked balance`, `Reserved balance`, `Available balance`, `Reference`, `Amount`, `Create suspense`.
+`UI_EXPECTED` in `./verify.sh` (deploy spec 5.4) is set to: `Booked balance`, `Reserved balance`, `Available balance`, `Reference`, `Amount`, `Create suspense`.
 
 ## 3. End-to-end browser tests
 
@@ -27,7 +27,7 @@ Source: `docs/CBS_Ledger_Interview_Candidate_BRD_v1_7.docx`, sections 5 and 8.
   - FR-05: insufficient funds, a repeated reference with a different amount and a blank reference each show a meaningful message and leave the balances unchanged; after a page reload the page shows the same state as the API.
   - Replay: creating the same reference and amount twice shows one row.
 - Tests use unique references and compare balances as deltas, so they do not need a clean database.
-- Run from `./verify.sh` (step 7): `docker run --rm --network host` with the official Playwright image, `code/e2e` mounted, results as JUnit XML in `./TestResults/e2e.xml`. The script prints this path after the TRX path.
+- Run from `./verify.sh` as a new step placed after deploy step 7 and before the final `down` (deploy step 8): `docker run --rm --network host` with the official Playwright image, `code/e2e` mounted, results as JUnit XML in `./TestResults/e2e.xml`. The script prints this path after the TRX path.
 
 ## 4. README
 

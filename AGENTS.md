@@ -7,6 +7,7 @@
 - Workflow: Plan (3 bullets in report) → Code → Tests → `./verify.sh`. If blocked, report `BLOCKED`.
 - Git: Workers NEVER commit. Supervisor commits after acceptance.
 - Files: Write only in your boundary + 1 report file. No scratch files.
+- Language: everything written in the repository is English: specs, tasks, prompts, reports, reviews, code comments, commit messages.
 
 ## 1. Roles
 Read ONLY your assigned file in `agents/`:

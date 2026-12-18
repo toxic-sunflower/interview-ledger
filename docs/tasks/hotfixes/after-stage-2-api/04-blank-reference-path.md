@@ -1,6 +1,6 @@
 # HF2-04 Backend: blank reference segment in the path
 
-Hotfix H-10 from `docs/HOTFIXES.md`. Spec: `api.md` 4 (path validation), BRD section 7.
+Hotfix H-10. Spec: `api.md` 4 (path validation), BRD section 7.
 
 After this task its review `HF2-04R` follows; the next task starts only after `ACCEPT`.
 
