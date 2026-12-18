@@ -1,6 +1,6 @@
 # HF2-02 Backend: no request log for /health
 
-Hotfix H-03 from `docs/HOTFIXES.md`. Spec: `api.md` 10 (health), 9 (logging), NFR-04.
+Hotfix H-03. Spec: `api.md` 10 (health), 9 (logging), NFR-04.
 
 After this task its review `HF2-02R` follows; the next task starts only after `ACCEPT`.
 

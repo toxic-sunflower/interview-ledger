@@ -1,6 +1,6 @@
 # HF2-03 Backend: AllowedHosts in the base settings
 
-Hotfix H-04 from `docs/HOTFIXES.md`. Spec: `api.md` 10 (configuration), stage 2 review A2-04R finding 1.
+Hotfix H-04. Spec: `api.md` 10 (configuration), stage 2 review A2-04R finding 1.
 
 After this task its review `HF2-03R` follows; the next task starts only after `ACCEPT`.
 

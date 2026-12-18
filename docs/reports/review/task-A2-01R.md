@@ -7,13 +7,13 @@
 - `./verify.sh` → exit 0. Tests: 91 total, 91 passed, 0 failed. TRX: `TestResults/backend.trx`.
 - Report says "existing 87 tests"; actual run is 91 (see F2).
 
-## Повторная проверка
+## Re-check
 - `./verify.sh` → exit 0, 91/91.
-- F1 исправлен: `Dtos.cs:13` `[property: JsonConverter(typeof(JsonStringEnumConverter))]` на `Status`.
-- F2 исправлен: отчёт указывает 91 тест.
-- F3 без изменений (действий не требуется).
+- F1 fixed: `Dtos.cs:13` has `[property: JsonConverter(typeof(JsonStringEnumConverter))]` on `Status`.
+- F2 fixed: the report states 91 tests.
+- F3 unchanged (no action required).
 
-## Findings (первичная проверка)
+## Findings (first pass)
 - F1 (medium) `Contracts/Dtos.cs:12`: `TransactionResponse.Status` is a `TransactionStatus` enum with no string converter. Nothing in the project configures `JsonStringEnumConverter` (`Program.cs` is the template; no `ConfigureHttpJsonOptions`; `Domain/Types.cs:3` has no converter). `Results.Json` / `Results.Ok` use default web options, so `status` is serialized as a number (`0`), not `"Suspense"`. Violates spec 2 and 3 ("Enums are serialized as strings", `status` is `Suspense`, `Committed` or `Unwound`). The handoff notes of the report do not mention this. Fix: `[JsonConverter(typeof(JsonStringEnumConverter))]` on the property, or `ConfigureHttpJsonOptions` plus passing the options in `Results.Json` in `ResultMapper.cs:11`.
 - F2 (low) `docs/reports/backend/task-A2-01.md:21`: report states 87 engine tests; the verify run has 91.
 - F3 (low) `Errors/ApiExceptionHandler.cs:14`: if the response has already started, `ExecuteAsync` can throw inside the handler. Not covered by the spec; no action required.
@@ -27,4 +27,4 @@
 - Scope: endpoints, DI and `UseExceptionHandler` are A2-02; absence is not a finding.
 
 ## Verdict
-ACCEPT (после повторной проверки; F1 и F2 исправлены).
+ACCEPT (after the re-check; F1 and F2 are fixed).

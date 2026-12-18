@@ -23,7 +23,7 @@ Reviewed: `docs/specs/*.md` against `docs/CBS_Ledger_Interview_Candidate_BRD_v1_
 | S8 | Info | `ledger_engine.md` 2 | The solution targets `net11.0` with `LangVersion preview` (native unions). The images `mcr.microsoft.com/dotnet/sdk:11.0` and `aspnet:11.0` exist, so the Docker build is possible. The risk is that a preview language feature depends on the SDK build; the README should name the SDK version used. |
 
 ## Resolution
-S1-S8 are resolved in the specs (`api.md` 4 and 10, `deploy.md` 3 and 6, `frontend.md` 4.2, `final.md` 4, `testing.md` 4.2 and 4.4). Code, tests and tasks that follow from them are listed in `docs/HOTFIXES.md`. S6 and S8 are documented as accepted differences.
+S1-S8 are resolved in the specs (`api.md` 4 and 10, `deploy.md` 3 and 6, `frontend.md` 4.2, `final.md` 4, `testing.md` 4.2 and 4.4). Code fixes that follow from them are the tasks in `docs/tasks/hotfixes/after-stage-2-api/`; the deploy, frontend and README parts are in the specs and tasks of stages 3, 4 and 5. S6 and S8 are documented as accepted differences.
 
 ## Decisions taken
 - S1: `Api:MaxAmountMinor` default is 10^12 minor units (overflow guard only); amounts above the available funds give 409.

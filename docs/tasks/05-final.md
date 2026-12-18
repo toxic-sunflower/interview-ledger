@@ -31,7 +31,7 @@ S5-01, S5-02, S5-03, S5-04, S5-05. Preconditions: stages 1-4 accepted.
 
 ## S5-03 Integration: e2e step in verify.sh
 - Role: Integration Dev.
-- Step 7 of spec 3.
+- The e2e step of spec 3 (after deploy step 7, before the final `down`).
 - Done: `./verify.sh` exits 0 and prints the JUnit path.
 
 ## S5-03R Integration Reviewer: review of S5-03

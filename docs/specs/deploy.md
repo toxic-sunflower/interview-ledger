@@ -9,8 +9,9 @@ README and requirements mapping are written at the final stage, not here.
 | ID | Section |
 |----|---------|
 | BRD 6 (compose, ports, clean install, restart) | 2, 3, 4, 5 |
-| BR-10, NFR-01 (persistence across container recreation) | 3, 5.4 |
-| NFR-04 (logs in container output) | 3 |
+| BR-10 (persistence across container recreation) | 3, 5.5 |
+| NFR-04 (logs in container output) | 3, 5.3 |
+| NFR-01 (recovery after a hard stop) | 3, 5.6 |
 | BRD 8 (repeatable test command, TRX) | 5, 6 |
 
 ## 2. Layout
@@ -32,11 +33,11 @@ README and requirements mapping are written at the final stage, not here.
 - Port is not published to the host.
 
 ### api
-- Built from `code/deploy/api.Dockerfile` (multi-stage: SDK build, ASP.NET runtime image).
+- Built from `code/deploy/api.Dockerfile` (multi-stage: SDK build, ASP.NET runtime image `mcr.microsoft.com/dotnet/aspnet:11.0`). The runtime stage installs `curl` (`apt-get update && apt-get install -y --no-install-recommends curl`, then the apt lists are removed), because the base image has no HTTP client.
 - Published port `8080:8080`. The application listens on `http://+:8080`.
 - Environment: `ConnectionStrings__Ledger=Host=db;Port=5432;Database=ledger;Username=ledger;Password=ledger`, `Ledger__Id=1`, `Api__AllowedOrigins__0=http://localhost:3000`.
 - `depends_on` db with `condition: service_healthy`.
-- Healthcheck: `GET http://localhost:8080/health` returns 200 (the image contains the tool used for the check).
+- Healthcheck: `curl --fail --silent http://localhost:8080/health`, interval 5 s, timeout 3 s, retries 12.
 - Logs go to stdout (NFR-04).
 
 ### frontend
@@ -55,20 +56,22 @@ README and requirements mapping are written at the final stage, not here.
 
 ## 5. verify.sh extension
 
-Steps 1-4 of `docs/specs/verify.md` stay unchanged and run first. New steps run after them, in this order:
+Steps 1-4 of `docs/specs/verify.md` stay unchanged and run first. New steps run after them, in this order (numbers below are deploy step numbers):
 
 1. Clean start: `docker compose down -v`, then `docker compose up --build -d --wait`.
-2. API smoke (`curl` only, no other tools):
+2. API smoke (`curl` only, no other tools), with a unique reference `R1`:
    - `GET http://localhost:8080/api/ledger` returns 200 and the body equals `{"currency":"EUR","bookedMinor":100000,"reservedMinor":0,"availableMinor":100000}` (spaces ignored).
-   - `POST /api/suspenses` with a unique reference and `amountMinor` 20000 returns 201; the same request again returns 200.
-   - `GET /api/suspenses` contains the reference.
-   - `POST .../commit` returns 200 and the ledger shows booked 80000, reserved 0, available 80000.
+   - `POST /api/suspenses` with `R1` and `amountMinor` 20000 returns 201; the same request again returns 200.
+   - `GET /api/suspenses` contains `R1`.
+   - `POST /api/suspenses/R1/commit` returns 200 and the ledger shows booked 80000, reserved 0, available 80000.
    - `POST /api/suspenses` with a blank reference returns 400.
-   - `POST .../commit` on an unknown reference returns 404.
-3. UI smoke: `GET http://localhost:3000/` returns 200 and the HTML contains every string of the variable `UI_EXPECTED` defined at the top of `verify.sh`. At the stub stage the value is `Ledger`; the frontend final task replaces it with: `Booked balance`, `Reserved balance`, `Available balance`, `Reference`, `Amount`, `Create suspense`.
-4. Persistence: read the ledger body; `docker compose down` (no `-v`); `docker compose up -d --wait`; the ledger body is identical and the transaction from step 2 is still listed.
-5. Clean install: `docker compose down -v`; `docker compose up -d --wait`; the ledger body equals the initial body of step 2.
-6. `docker compose down` at the end (always, also on failure), the volume is removed with `-v` only in steps 1 and 5.
+   - `POST /api/suspenses/<unknown reference>/commit` returns 404.
+3. Logs (NFR-04): `docker compose logs api` contains entries with `reference=R1` and the outcomes `Created`, `Replayed` and `Done`, and an entry with the outcome `NotFound` for the unknown reference (successful and rejected operations).
+4. UI smoke: `GET http://localhost:3000/` returns 200 and the HTML contains every string of the variable `UI_EXPECTED` defined at the top of `verify.sh`. At the stub stage the value is `Ledger`; the final stage replaces it with: `Booked balance`, `Reserved balance`, `Available balance`, `Reference`, `Amount`, `Create suspense`.
+5. Persistence: read the ledger body; `docker compose down` (no `-v`); `docker compose up -d --wait`; the ledger body is identical and `R1` is still listed.
+6. Recovery after a hard stop (NFR-01): read the ledger body; `docker kill` the `db` and `api` containers (SIGKILL); `docker compose up -d --wait`; the ledger body is identical and `R1` is still listed with status `Committed`.
+7. Clean install: `docker compose down -v`; `docker compose up -d --wait`; the ledger body equals the initial body of step 2.
+8. `docker compose down` at the end (always, also on failure); the volume is removed with `-v` only in steps 1 and 7.
 
 Rules:
 - Each step prints its name; the first failing step stops the script with a non-zero exit code.

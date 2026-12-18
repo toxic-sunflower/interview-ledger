@@ -1,0 +1,66 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ledger
+      POSTGRES_USER: ledger
+      POSTGRES_PASSWORD: ledger
+    volumes:
+      - ledger_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ledger -d ledger"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  api:
+    restart: unless-stopped
+    build:
+      context: code/backend
+      dockerfile: ../deploy/api.Dockerfile
+    environment:
+      ConnectionStrings__Ledger: Host=db;Port=5432;Database=ledger;Username=ledger;Password=ledger
+      Ledger__Id: "1"
+      Api__AllowedOrigins__0: http://localhost:3000
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8080/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  frontend:
+    restart: unless-stopped
+    build:
+      context: code/frontend
+      dockerfile: ../deploy/frontend.Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8080
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  tests:
+    profiles: ["test"]
+    image: mcr.microsoft.com/dotnet/sdk:11.0
+    working_dir: /src
+    volumes:
+      - .:/src
+      - /var/run/docker.sock:/var/run/docker.sock
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      TESTCONTAINERS_HOST_OVERRIDE: host.docker.internal
+      TESTCONTAINERS_RYUK_DISABLED: "false"
+    command: ["dotnet", "test", "code/backend/Ledger.Backend.slnx", "--results-directory", "/src/TestResults", "--logger", "trx;LogFileName=backend.trx"]
+
+volumes:
+  ledger_pgdata:
+    name: ledger_pgdata

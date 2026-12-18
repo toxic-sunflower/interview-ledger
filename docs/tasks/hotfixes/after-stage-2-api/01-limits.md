@@ -1,6 +1,6 @@
 # HF2-01 Backend: input limits
 
-Hotfix H-01, H-02 from `docs/HOTFIXES.md`. Spec: `api.md` 4 (limits), BR-06.
+Hotfix H-01, H-02. Spec: `api.md` 4 (limits), BR-06.
 
 After this task its review `HF2-01R` follows; the next task starts only after `ACCEPT`.
 
