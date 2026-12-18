@@ -13,8 +13,8 @@ D3-01, D3-02, D3-03, D3-05, D3-04. Preconditions: stage 2 accepted (A2-05) and f
 - Check: `docker build` of both images; run the API image and confirm that `curl --version` works inside it.
 - Done: the checks above are run and their output is in the report.
 
-## D3-01R Reviewer: review of D3-01
-- Role: Reviewer. Read-only.
+## D3-01R Integration Reviewer: review of D3-01
+- Role: Integration Reviewer. Read-only.
 - Review only the work of D3-01: its items in this file, its report `docs/reports/*/task-D3-01.md` and the files it changed. Check: compliance of the task items with the spec.
 - Run `./verify.sh` and compare with the report.
 - Report: `docs/reports/review/task-D3-01R.md`: findings (file:line + severity), verdict (ACCEPT/REJECT).
@@ -25,8 +25,8 @@ D3-01, D3-02, D3-03, D3-05, D3-04. Preconditions: stage 2 accepted (A2-05) and f
 - Check: `docker compose up --build -d --wait` succeeds; `curl http://localhost:8080/health` and `curl http://localhost:3000/` answer 200; `docker compose ps` shows api as healthy; `docker compose down -v` at the end.
 - Done: the checks above are run and their output is in the report.
 
-## D3-02R Reviewer: review of D3-02
-- Role: Reviewer. Read-only.
+## D3-02R Integration Reviewer: review of D3-02
+- Role: Integration Reviewer. Read-only.
 - Review only the work of D3-02: its items in this file, its report `docs/reports/*/task-D3-02.md` and the files it changed. Check: compliance of the task items with the spec.
 - Run `./verify.sh` and compare with the report.
 - Report: `docs/reports/review/task-D3-02R.md`: findings (file:line + severity), verdict (ACCEPT/REJECT).
@@ -37,8 +37,8 @@ D3-01, D3-02, D3-03, D3-05, D3-04. Preconditions: stage 2 accepted (A2-05) and f
 - Check: run `./verify.sh`; then break one step on purpose (for example stop the stack before the logs step) and confirm that the script exits non-zero and names the failed step.
 - Done: the checks above are run and their output is in the report; `./verify.sh` exits 0 on the accepted repository state.
 
-## D3-03R Reviewer: review of D3-03
-- Role: Reviewer. Read-only.
+## D3-03R Integration Reviewer: review of D3-03
+- Role: Integration Reviewer. Read-only.
 - Review only the work of D3-03: its items in this file, its report `docs/reports/*/task-D3-03.md` and the files it changed. Check: compliance of the task items with the spec.
 - Run `./verify.sh` and compare with the report.
 - Report: `docs/reports/review/task-D3-03R.md`: findings (file:line + severity), verdict (ACCEPT/REJECT).
@@ -49,13 +49,13 @@ D3-01, D3-02, D3-03, D3-05, D3-04. Preconditions: stage 2 accepted (A2-05) and f
 - Check: run `docker compose --profile test run --rm tests` with `dotnet` removed from `PATH`; it exits 0 and writes `./TestResults/backend.trx`. Then `docker kill` the API container of the running stack and confirm that it is running again within 60 seconds.
 - Done: the checks above are run and their output is in the report.
 
-## D3-05R Reviewer: review of D3-05
-- Role: Reviewer. Read-only.
+## D3-05R Integration Reviewer: review of D3-05
+- Role: Integration Reviewer. Read-only.
 - Review only the work of D3-05: its items in this file, its report `docs/reports/*/task-D3-05.md` and the files it changed. Check: spec 3 (restart policy) and spec 6 (Docker-only tests).
 - Run `./verify.sh` and compare with the report.
 - Report: `docs/reports/review/task-D3-05R.md`: findings (file:line + severity), verdict (ACCEPT/REJECT).
 
-## D3-04 Reviewer (whole stage)
-- Role: Reviewer. Read-only.
+## D3-04 Integration Reviewer (whole stage)
+- Role: Integration Reviewer. Read-only.
 - Review spec compliance, no secrets other than the documented local values, volume handling, healthchecks, `verify.sh` step order and failure behavior.
 - Report: findings (file:line + severity), verdict.

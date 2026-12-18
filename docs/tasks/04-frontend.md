@@ -12,8 +12,8 @@ F4-00 first (stub), then F4-01, F4-02, F4-03, F4-04. The build (`npm run build`)
 - Implement spec section 3.
 - Done: `npm ci`, `npm run lint`, `npm run build` succeed; report lists the commands and exit codes.
 
-## F4-00R Reviewer: review of F4-00
-- Role: Reviewer. Read-only.
+## F4-00R Frontend Reviewer: review of F4-00
+- Role: Frontend Reviewer. Read-only.
 - Review only the work of F4-00: its items in this file, its report `docs/reports/*/task-F4-00.md` and the files it changed. Check: compliance of the task items with the spec.
 - Run `./verify.sh` and compare with the report.
 - Report: `docs/reports/review/task-F4-00R.md`: findings (file:line + severity), verdict (ACCEPT/REJECT).
@@ -23,8 +23,8 @@ F4-00 first (stub), then F4-01, F4-02, F4-03, F4-04. The build (`npm run build`)
 - Typed API client for the five endpoints, error normalization by `code` (spec 5), conversion of euro strings to cents and of cents to euro display without floating point arithmetic (spec 4.2).
 - Covers: FR-05.
 
-## F4-01R Reviewer: review of F4-01
-- Role: Reviewer. Read-only.
+## F4-01R Frontend Reviewer: review of F4-01
+- Role: Frontend Reviewer. Read-only.
 - Review only the work of F4-01: its items in this file, its report `docs/reports/*/task-F4-01.md` and the files it changed. Check: compliance of the task items with the spec.
 - Run `./verify.sh` and compare with the report.
 - Report: `docs/reports/review/task-F4-01R.md`: findings (file:line + severity), verdict (ACCEPT/REJECT).
@@ -34,8 +34,8 @@ F4-00 first (stub), then F4-01, F4-02, F4-03, F4-04. The build (`npm run build`)
 - Spec 4.1, 4.3, 6, 7.
 - Covers: FR-01, FR-03, FR-04.
 
-## F4-02R Reviewer: review of F4-02
-- Role: Reviewer. Read-only.
+## F4-02R Frontend Reviewer: review of F4-02
+- Role: Frontend Reviewer. Read-only.
 - Review only the work of F4-02: its items in this file, its report `docs/reports/*/task-F4-02.md` and the files it changed. Check: compliance of the task items with the spec.
 - Run `./verify.sh` and compare with the report.
 - Report: `docs/reports/review/task-F4-02R.md`: findings (file:line + severity), verdict (ACCEPT/REJECT).
@@ -45,13 +45,13 @@ F4-00 first (stub), then F4-01, F4-02, F4-03, F4-04. The build (`npm run build`)
 - Spec 4.2, 5.
 - Covers: FR-02, FR-05.
 
-## F4-03R Reviewer: review of F4-03
-- Role: Reviewer. Read-only.
+## F4-03R Frontend Reviewer: review of F4-03
+- Role: Frontend Reviewer. Read-only.
 - Review only the work of F4-03: its items in this file, its report `docs/reports/*/task-F4-03.md` and the files it changed. Check: compliance of the task items with the spec.
 - Run `./verify.sh` and compare with the report.
 - Report: `docs/reports/review/task-F4-03R.md`: findings (file:line + severity), verdict (ACCEPT/REJECT).
 
-## F4-04 Reviewer (whole stage)
-- Role: Reviewer. Read-only.
+## F4-04 Frontend Reviewer (whole stage)
+- Role: Frontend Reviewer. Read-only.
 - Review spec compliance: exact labels, euro display, buttons only for `Suspense`, error handling without raw bodies, reload after every operation.
 - Report: findings (file:line + severity), verdict.
