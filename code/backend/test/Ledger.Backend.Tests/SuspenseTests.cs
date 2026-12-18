@@ -67,7 +67,7 @@ public sealed class SuspenseTests(PostgresFixture db) : EngineTestBase(db)
 
         var r = await Engine.SuspenseAsync(id, reference, 300);
 
-        r.Case().Should().BeOfType<Replayed>().Which.Transaction.Status.Should().Be(TransactionStatus.Committed);
+        r.Case().Should().BeOfType<Replayed>().Which.Transaction.Should().Be(new Transaction(reference, 300, TransactionStatus.Committed));
         (await SnapshotAsync(id)).Should().Be(new LedgerSnapshot("EUR", 700, 0, 700));
     }
 
@@ -81,7 +81,7 @@ public sealed class SuspenseTests(PostgresFixture db) : EngineTestBase(db)
 
         var r = await Engine.SuspenseAsync(id, reference, 300);
 
-        r.Case().Should().BeOfType<Replayed>().Which.Transaction.Status.Should().Be(TransactionStatus.Unwound);
+        r.Case().Should().BeOfType<Replayed>().Which.Transaction.Should().Be(new Transaction(reference, 300, TransactionStatus.Unwound));
         (await SnapshotAsync(id)).Should().Be(new LedgerSnapshot("EUR", 1000, 0, 1000));
     }
 
@@ -97,6 +97,24 @@ public sealed class SuspenseTests(PostgresFixture db) : EngineTestBase(db)
         r.Case().Should().BeOfType<Conflict>().Which.Reason.Should().Be(ConflictReason.ReferenceReuse);
         (await SnapshotAsync(id)).ReservedMinor.Should().Be(300);
         (await JournalAsync(id)).Should().HaveCount(1);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Reference_reuse_with_different_amount_is_conflict_in_final_status(bool commit)
+    {
+        var id = await CreateLedgerAsync(booked: 1000);
+        var reference = NewRef();
+        await SuspendOkAsync(id, reference, 300);
+        if (commit) await Engine.CommitAsync(id, reference); else await Engine.UnwindAsync(id, reference);
+        var before = await JournalAsync(id);
+
+        var r = await Engine.SuspenseAsync(id, reference, 301);
+
+        r.Case().Should().BeOfType<Conflict>().Which.Reason.Should().Be(ConflictReason.ReferenceReuse);
+        (await JournalAsync(id)).Should().Equal(before);
+        (await SnapshotAsync(id)).Should().Be(commit ? new LedgerSnapshot("EUR", 700, 0, 700) : new LedgerSnapshot("EUR", 1000, 0, 1000));
     }
 
     [Fact]

@@ -43,7 +43,7 @@ public sealed class CommitTests(PostgresFixture db) : EngineTestBase(db)
 
         var r = await Engine.CommitAsync(id, reference);
 
-        r.Case().Should().BeOfType<Replayed>().Which.Transaction.Status.Should().Be(TransactionStatus.Committed);
+        r.Case().Should().BeOfType<Replayed>().Which.Transaction.Should().Be(new Transaction(reference, 300, TransactionStatus.Committed));
         (await SnapshotAsync(id)).Should().Be(new LedgerSnapshot("EUR", 700, 0, 700));
         (await JournalAsync(id)).Should().HaveCount(2);
     }
@@ -132,7 +132,7 @@ public sealed class UnwindTests(PostgresFixture db) : EngineTestBase(db)
 
         var r = await Engine.UnwindAsync(id, reference);
 
-        r.Case().Should().BeOfType<Replayed>().Which.Transaction.Status.Should().Be(TransactionStatus.Unwound);
+        r.Case().Should().BeOfType<Replayed>().Which.Transaction.Should().Be(new Transaction(reference, 300, TransactionStatus.Unwound));
         (await SnapshotAsync(id)).Should().Be(new LedgerSnapshot("EUR", 1000, 0, 1000));
         (await JournalAsync(id)).Should().HaveCount(2);
     }

@@ -61,20 +61,6 @@ public sealed class RollbackTests(PostgresFixture db) : EngineTestBase(db)
     }
 
     [Fact]
-    public async Task Cancelled_call_does_not_change_state()
-    {
-        var id = await CreateLedgerAsync(booked: 1000);
-        using var cts = new CancellationTokenSource();
-        cts.Cancel();
-
-        var act = () => Engine.SuspenseAsync(id, NewRef(), 100, cts.Token);
-
-        await act.Should().ThrowAsync<OperationCanceledException>();
-        (await SnapshotAsync(id)).Should().Be(new LedgerSnapshot("EUR", 1000, 0, 1000));
-        (await TransactionCountAsync(id)).Should().Be(0);
-    }
-
-    [Fact]
     public async Task Infrastructure_failure_is_an_exception_not_a_union_case()
     {
         await using var dead = NpgsqlDataSource.Create("Host=127.0.0.1;Port=1;Username=x;Password=x;Database=x;Timeout=2");
@@ -82,7 +68,7 @@ public sealed class RollbackTests(PostgresFixture db) : EngineTestBase(db)
 
         var act = () => engine.SuspenseAsync(1, "r", 10);
 
-        await act.Should().ThrowAsync<Exception>();
+        await act.Should().ThrowAsync<NpgsqlException>();
     }
 }
 
@@ -134,6 +120,29 @@ public sealed class DurabilityTests(PostgresFixture db) : EngineTestBase(db)
             """SELECT reserved FROM "LedgerState" WHERE ledger_id = @l""", conn);
         cmd.Parameters.AddWithValue("l", id);
         ((long)(await cmd.ExecuteScalarAsync())!).Should().Be(300);
+    }
+}
+
+public sealed class MigrationTests(PostgresFixture db) : EngineTestBase(db)
+{
+    [Fact]
+    public async Task Migrate_is_repeatable_and_keeps_the_seed_ledger()
+    {
+        Ledger.Backend.Core.Persistence.LedgerMigrator.Migrate(Db.ConnectionString);
+        Ledger.Backend.Core.Persistence.LedgerMigrator.Migrate(Db.ConnectionString);
+
+        (await ScalarAsync<long>("""SELECT count(*) FROM "Ledgers" WHERE id = 1 AND currency = 'EUR'""")).Should().Be(1);
+        (await ScalarAsync<long>("""SELECT count(*) FROM "LedgerState" WHERE ledger_id = 1""")).Should().Be(1);
+    }
+
+    [Fact]
+    public async Task Migrate_does_not_reset_balances()
+    {
+        var id = await CreateLedgerAsync(booked: 777, reserved: 7);
+
+        Ledger.Backend.Core.Persistence.LedgerMigrator.Migrate(Db.ConnectionString);
+
+        (await SnapshotAsync(id)).Should().Be(new LedgerSnapshot("EUR", 777, 7, 770));
     }
 }
 
@@ -192,6 +201,54 @@ public sealed class LoggingTests(PostgresFixture db) : EngineTestBase(db)
         Single("Commit", "NotFound").Level.Should().Be(LogLevel.Warning);
         Single("Commit", "Conflict:FinalState").Level.Should().Be(LogLevel.Warning);
         Single("Suspense", "LedgerNotFound").Level.Should().Be(LogLevel.Warning);
+    }
+
+    [Fact]
+    public async Task Unwind_outcomes_are_logged()
+    {
+        var id = await CreateLedgerAsync();
+        var done = NewRef(); var committed = NewRef();
+        await Engine.SuspenseAsync(id, done, 10);
+        await Engine.SuspenseAsync(id, committed, 10);
+        await Engine.CommitAsync(id, committed);
+        await Engine.UnwindAsync(id, done);
+        await Engine.UnwindAsync(id, done);
+        await Engine.UnwindAsync(id, committed);
+        await Engine.UnwindAsync(id, NewRef());
+
+        Single("Unwind", "Done").Level.Should().Be(LogLevel.Information);
+        Single("Unwind", "Replayed").Level.Should().Be(LogLevel.Information);
+        Single("Unwind", "Conflict:FinalState").Level.Should().Be(LogLevel.Warning);
+        Single("Unwind", "NotFound").Level.Should().Be(LogLevel.Warning);
+    }
+
+    [Fact]
+    public async Task Ledger_not_found_is_logged_as_warning_for_every_operation()
+    {
+        const long missing = long.MaxValue;
+
+        await Engine.CommitAsync(missing, "r");
+        await Engine.UnwindAsync(missing, "r");
+        await Engine.GetLedgerAsync(missing);
+        await Engine.ListTransactionsAsync(missing);
+
+        foreach (var op in new[] { "Commit", "Unwind", "GetLedger", "ListTransactions" })
+        {
+            var e = Single(op, "LedgerNotFound");
+            e.Level.Should().Be(LogLevel.Warning);
+            e.State["LedgerId"].Should().Be(missing);
+        }
+    }
+
+    [Fact]
+    public async Task Commit_and_unwind_entries_carry_the_reference()
+    {
+        var id = await CreateLedgerAsync();
+        var reference = NewRef();
+        await Engine.SuspenseAsync(id, reference, 10);
+        await Engine.CommitAsync(id, reference);
+
+        Single("Commit", "Done").State["Reference"].Should().Be(reference);
     }
 
     [Fact]

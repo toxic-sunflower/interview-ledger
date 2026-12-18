@@ -11,7 +11,8 @@ step() { printf '\n==> %s\n' "$1"; }
 rm -rf ./TestResults
 
 step "Check test projects"
-if ! find code/backend -name '*.csproj' -print0 | xargs -0 grep -lE 'Microsoft\.NET\.Test\.Sdk|<IsTestProject>\s*true' >/dev/null 2>&1; then
+if ! dotnet sln "$SLN" list | tail -n +3 | sed "s|^|$(dirname "$SLN")/|" | tr '\n' '\0' \
+  | xargs -0 -r grep -lE 'Microsoft\.NET\.Test\.Sdk|<IsTestProject>\s*true' >/dev/null 2>&1; then
   echo "verify.sh: no test projects in $SLN; a gate without tests proves nothing" >&2
   exit 1
 fi

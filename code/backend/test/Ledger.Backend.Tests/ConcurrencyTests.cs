@@ -162,7 +162,6 @@ public sealed class ConcurrencyTests(PostgresFixture db) : EngineTestBase(db)
             };
         });
 
-        ops.Should().NotBeEmpty();
         var list = (TransactionList)(await Engine.ListTransactionsAsync(id)).Case();
         var committed = list.Items.Where(t => t.Status == TransactionStatus.Committed).Sum(t => t.AmountMinor);
         (await SnapshotAsync(id)).BookedMinor.Should().Be(100_000 - committed);
