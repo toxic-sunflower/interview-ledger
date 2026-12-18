@@ -41,20 +41,35 @@ public sealed class RequestValidation(IValidator<CreateSuspenseInput> createVali
         if (!request.HasJsonContentType()) return null;
         var sizeLimit = request.HttpContext.Features.Get<IHttpMaxRequestBodySizeFeature>();
         if (sizeLimit is { IsReadOnly: false }) sizeLimit.MaxRequestBodySize = maxBodyBytes;
+        if (request.ContentLength > maxBodyBytes) return null;
         try
         {
-            using var doc = await JsonDocument.ParseAsync(request.Body, cancellationToken: ct);
+            var body = await ReadLimitedAsync(request.Body, maxBodyBytes, ct);
+            if (body is null) return null;
+            using var doc = JsonDocument.Parse(body);
             if (doc.RootElement.ValueKind != JsonValueKind.Object) return null;
-            return new CreateSuspenseInput(Field(doc.RootElement, "reference"), Field(doc.RootElement, "amountMinor"));
+            var input = new CreateSuspenseInput(Field(doc.RootElement, "reference"), Field(doc.RootElement, "amountMinor"));
+            // A value that cannot be deserialized into the amount is an unparsed body, not a field error.
+            if (input.AmountMinor is { } amount && (amount.ValueKind != JsonValueKind.Number || !amount.TryGetInt64(out _))) return null;
+            return input;
         }
-        catch (JsonException)
+        catch (Exception e) when (e is JsonException or BadHttpRequestException or IOException or InvalidOperationException)
         {
             return null;
         }
-        catch (BadHttpRequestException)
+    }
+
+    private static async Task<byte[]?> ReadLimitedAsync(Stream body, long maxBytes, CancellationToken ct)
+    {
+        using var buffer = new MemoryStream();
+        var chunk = new byte[4096];
+        int read;
+        while ((read = await body.ReadAsync(chunk, ct)) > 0)
         {
-            return null;
+            if (buffer.Length + read > maxBytes) return null;
+            buffer.Write(chunk, 0, read);
         }
+        return buffer.ToArray();
     }
 
     private static JsonElement? Field(JsonElement obj, string name)

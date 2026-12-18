@@ -47,7 +47,9 @@ With the .NET SDK on the host:
 ./verify.sh
 ```
 
-It runs the backend build and tests, the compose stack, API smoke, logs, UI, persistence, recovery after a hard stop, clean install and e2e. TRX: `./TestResults/backend.trx`. e2e JUnit XML: `./TestResults/e2e.xml`.
+It runs the backend build and tests, the compose stack, API smoke, logs, UI, persistence, recovery after a hard stop, clean install. TRX: `./TestResults/backend.trx`.
+
+Frontend tests (no browser, no containers): `npm test` in `code/frontend/`.
 
 SDK version: .NET 11 (`dotnet --version` of the build), `LangVersion preview`.
 

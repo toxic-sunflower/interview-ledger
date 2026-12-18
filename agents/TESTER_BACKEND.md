@@ -1,7 +1,6 @@
 # Role: Backend Tester
 ## Write Boundary
 - `code/backend/test/**`
-- `code/e2e/**`
 ## Rules
 - Write tests per the spec named in your prompt.
 - DO NOT read implementation in `code/backend/source/**`.

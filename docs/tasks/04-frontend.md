@@ -15,7 +15,7 @@ F4-00 first (stub), then F4-01, F4-02, F4-03, F4-04. The build (`npm run build`)
 ## F4-00R Frontend Reviewer: review of F4-00
 - Role: Frontend Reviewer. Read-only.
 - Review only the work of F4-00: its items in this file, its report `docs/reports/*/task-F4-00.md` and the files it changed. Check: compliance of the task items with the spec.
-- Run `./verify.sh` and compare with the report.
+- Run `npm run lint` and `npm run build` in `code/frontend/` and compare with the report. Do not run `./verify.sh`, do not start containers.
 - Report: `docs/reports/review/task-F4-00R.md`: findings (file:line + severity), verdict (ACCEPT/REJECT).
 
 ## F4-01 Frontend: API client and money
@@ -26,7 +26,7 @@ F4-00 first (stub), then F4-01, F4-02, F4-03, F4-04. The build (`npm run build`)
 ## F4-01R Frontend Reviewer: review of F4-01
 - Role: Frontend Reviewer. Read-only.
 - Review only the work of F4-01: its items in this file, its report `docs/reports/*/task-F4-01.md` and the files it changed. Check: compliance of the task items with the spec.
-- Run `./verify.sh` and compare with the report.
+- Run `npm run lint` and `npm run build` in `code/frontend/` and compare with the report. Do not run `./verify.sh`, do not start containers.
 - Report: `docs/reports/review/task-F4-01R.md`: findings (file:line + severity), verdict (ACCEPT/REJECT).
 
 ## F4-02 Frontend: balances and transactions
@@ -37,7 +37,7 @@ F4-00 first (stub), then F4-01, F4-02, F4-03, F4-04. The build (`npm run build`)
 ## F4-02R Frontend Reviewer: review of F4-02
 - Role: Frontend Reviewer. Read-only.
 - Review only the work of F4-02: its items in this file, its report `docs/reports/*/task-F4-02.md` and the files it changed. Check: compliance of the task items with the spec.
-- Run `./verify.sh` and compare with the report.
+- Run `npm run lint` and `npm run build` in `code/frontend/` and compare with the report. Do not run `./verify.sh`, do not start containers.
 - Report: `docs/reports/review/task-F4-02R.md`: findings (file:line + severity), verdict (ACCEPT/REJECT).
 
 ## F4-03 Frontend: create form and errors
@@ -48,7 +48,7 @@ F4-00 first (stub), then F4-01, F4-02, F4-03, F4-04. The build (`npm run build`)
 ## F4-03R Frontend Reviewer: review of F4-03
 - Role: Frontend Reviewer. Read-only.
 - Review only the work of F4-03: its items in this file, its report `docs/reports/*/task-F4-03.md` and the files it changed. Check: compliance of the task items with the spec.
-- Run `./verify.sh` and compare with the report.
+- Run `npm run lint` and `npm run build` in `code/frontend/` and compare with the report. Do not run `./verify.sh`, do not start containers.
 - Report: `docs/reports/review/task-F4-03R.md`: findings (file:line + severity), verdict (ACCEPT/REJECT).
 
 ## F4-04 Frontend Reviewer (whole stage)
