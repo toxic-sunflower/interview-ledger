@@ -11,7 +11,7 @@ README and requirements mapping are written at the final stage, not here.
 | BRD 6 (compose, ports, clean install, restart) | 2, 3, 4, 5 |
 | BR-10, NFR-01 (persistence across container recreation) | 3, 5.4 |
 | NFR-04 (logs in container output) | 3 |
-| BRD 8 (repeatable test command, TRX) | 5 |
+| BRD 8 (repeatable test command, TRX) | 5, 6 |
 
 ## 2. Layout
 
@@ -20,6 +20,9 @@ README and requirements mapping are written at the final stage, not here.
 - Command from the repository root: `docker compose up --build -d`.
 
 ## 3. Services
+
+### Restart policy
+- All three services use `restart: unless-stopped`, so an API or database that crashes or is killed starts again (NFR-01). A restarted API waits for a healthy database (`depends_on` is evaluated only at `up`; the API exits on a failed connection and is restarted by the policy until the database accepts connections).
 
 ### db
 - Image `postgres:17-alpine`.
@@ -72,6 +75,16 @@ Rules:
 - The script prints the TRX path (`./TestResults/backend.trx`) last, as before.
 - Port conflicts, missing Docker or timeouts produce a clear message. The `--wait` timeout is 120 seconds.
 
-## 6. Open items
+## 6. Tests with Docker only
+
+BRD section 8 says that the evaluation environment provides Docker and Compose only, so the tests must run without a .NET SDK on the host.
+
+- Service `tests` in `docker-compose.yml`, profile `test` (it does not start with `docker compose up`).
+- Image `mcr.microsoft.com/dotnet/sdk:11.0`. The repository is mounted at `/src`, the Docker socket at `/var/run/docker.sock` (Testcontainers needs it), `extra_hosts: host.docker.internal:host-gateway`, environment `TESTCONTAINERS_HOST_OVERRIDE=host.docker.internal`, `TESTCONTAINERS_RYUK_DISABLED=false`.
+- Command: `docker compose --profile test run --rm tests`. It runs `dotnet test code/backend/Ledger.Backend.slnx --results-directory /src/TestResults --logger "trx;LogFileName=backend.trx"`; the TRX appears in `./TestResults/backend.trx` on the host.
+- The command exits with the exit code of `dotnet test`.
+- This is the command the README documents for evaluators. `./verify.sh` keeps using the host SDK.
+
+## 7. Open items
 
 None.

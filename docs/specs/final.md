@@ -31,7 +31,7 @@ Source: `docs/CBS_Ledger_Interview_Candidate_BRD_v1_7.docx`, sections 5 and 8.
 
 ## 4. README
 
-`README.md` at the repository root, concise, covering: startup (`docker compose up --build -d`), tests (`./verify.sh`, where the TRX and JUnit files are), how to start from a clean ledger (`docker compose down -v`, then up), design decisions (transactions and the `LedgerState` serialization point, idempotency by reference, journal), known limitations. Every command in the README is run once and works.
+`README.md` at the repository root, concise, covering: startup (`docker compose up --build -d`), tests (the Docker-only command `docker compose --profile test run --rm tests` first, then `./verify.sh` for hosts with the .NET SDK; where the TRX and JUnit files are), the SDK version used (`dotnet --version` of the build, .NET 11 with `LangVersion preview`), the unit of the `Amount` field (euros, for example `200.00`; the API takes cents), how to start from a clean ledger (`docker compose down -v`, then up), design decisions (transactions and the `LedgerState` serialization point, idempotency by reference, journal), known limitations. Every command in the README is run once and works.
 
 ## 5. Requirements mapping
 

@@ -50,6 +50,11 @@ A2-01, A2-02, A2-03, A2-04, A2-05. Precondition for all: E1-02 is done (the buil
 - Run `./verify.sh` and compare with the report.
 - Report: `docs/reports/review/task-A2-04R.md`: findings (file:line + severity), verdict (ACCEPT/REJECT).
 
+## A2-FIX Backend: fixes after the stage review
+- Role: Backend Dev. Boundary: `code/backend/source/**`.
+- Findings of `docs/reports/review/task-A2-05R.md`: CORS middleware before the exception handler (spec 10), body size limit and handling of body read errors as 400 (spec 4). The spec changes for the empty path segment and `traceId` need no code.
+- Done: `./verify.sh` exits 0.
+
 ## A2-05 Reviewer (whole stage)
 - Role: Reviewer. Read-only.
 - Review spec compliance, error bodies leak no internals (NFR-03), validation, result mapping, no business logic in the API.
