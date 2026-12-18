@@ -21,6 +21,9 @@ internal static class LedgerStore
     public static async Task<bool> LedgerExistsAsync(NpgsqlConnection c, NpgsqlTransaction t, long ledgerId, CancellationToken ct) =>
         await c.QuerySingleOrDefaultAsync<long?>(new CommandDefinition(LedgerSql.LedgerExists, new { ledger_id = ledgerId }, t, cancellationToken: ct)) is not null;
 
+    public static async Task<bool> StateExistsAsync(NpgsqlConnection c, NpgsqlTransaction t, long ledgerId, CancellationToken ct) =>
+        await c.QuerySingleOrDefaultAsync<long?>(new CommandDefinition(LedgerSql.StateExists, new { ledger_id = ledgerId }, t, cancellationToken: ct)) is not null;
+
     public static Task<long?> InsertTransactionAsync(NpgsqlConnection c, NpgsqlTransaction t, long ledgerId, string reference, long amount, CancellationToken ct) =>
         c.QuerySingleOrDefaultAsync<long?>(new CommandDefinition(LedgerSql.InsertTransaction, new { ledger_id = ledgerId, reference, amount }, t, cancellationToken: ct));
 

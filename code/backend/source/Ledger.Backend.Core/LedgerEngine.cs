@@ -61,7 +61,7 @@ public sealed class LedgerEngine : ILedgerEngine
     {
         GuardLedgerId(ledgerId);
         await using var connection = await _dataSource.OpenConnectionAsync(ct);
-        await using var transaction = await connection.BeginTransactionAsync(ct);
+        await using var transaction = await connection.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead, ct);
 
         if (!await LedgerStore.LedgerExistsAsync(connection, transaction, ledgerId, ct))
         {
@@ -110,6 +110,11 @@ public sealed class LedgerEngine : ILedgerEngine
         var state = await LedgerStore.ReserveFundsAsync(connection, transaction, ledgerId, amount, ct);
         if (state is null)
         {
+            if (!await LedgerStore.StateExistsAsync(connection, transaction, ledgerId, ct))
+            {
+                throw new InvalidOperationException($"LedgerState row of ledger {ledgerId} is missing.");
+            }
+
             await transaction.RollbackAsync(ct);
             Log(op, ledgerId, reference, amount, $"Conflict:{ConflictReason.InsufficientFunds}", LogLevel.Warning);
             return new Conflict(ConflictReason.InsufficientFunds);

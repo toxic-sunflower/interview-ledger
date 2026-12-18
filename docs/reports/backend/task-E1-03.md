@@ -35,3 +35,7 @@ E1-03: FluentMigrator schema and seed, LedgerMigrator, SQL constants and Dapper 
 - `LedgerStore` methods take an open connection and transaction; the engine owns the transaction.
 - Table names are quoted PascalCase in SQL; `LedgerJournal` has no `updated_at`.
 - Extra constraints beyond spec 4: `Ledgers.currency = 'EUR'`, `LedgerJournal.operation` CHECK, index on `LedgerJournal.transaction_id`.
+
+## Update after review (supervisor)
+Final state after the fixes of the stage 1 review findings: `./verify.sh` exit 0, 91 tests, 91 passed, 0 failed, TRX `TestResults/backend.trx`.
+Numbers above (81 total, 62 failed) are from the moment of E1-03. Changes made after the review: the seed migration inserts the ledger with explicit `id = 1` (`OVERRIDING SYSTEM VALUE`) and moves the identity sequence after it; new migration `M003_JournalIntegrity` adds two partial unique indexes on `LedgerJournal (transaction_id)` (one `Suspense` row, at most one `Commit`/`Unwind` row) and a trigger that rejects UPDATE and DELETE on `LedgerJournal`.

@@ -4,6 +4,8 @@ internal static class LedgerSql
 {
     public const string LedgerExists = """SELECT id FROM "Ledgers" WHERE id = @ledger_id""";
 
+    public const string StateExists = """SELECT id FROM "LedgerState" WHERE ledger_id = @ledger_id""";
+
     public const string InsertTransaction = """
         INSERT INTO "LedgerTransactions" (ledger_id, reference, amount, status, created_at, updated_at)
         VALUES (@ledger_id, @reference, @amount, 'Suspense', now(), now())

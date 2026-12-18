@@ -29,3 +29,7 @@ none.
 
 ## Handoff notes
 - Gate is red until the engine is implemented (E1-02..E1-04).
+
+## Update after review (supervisor)
+Final state after the fixes of the stage 1 review findings: `./verify.sh` exit 0, 91 tests, 91 passed, 0 failed, TRX `TestResults/backend.trx`.
+The run described above was made before the engine existed (E1-03 and E1-04 were not done yet). The note about lowercase role file names in `AGENTS.md` is obsolete: `AGENTS.md` already uses the `DEVELOPER_*.md` names. The guard for test projects reads the projects listed in the solution (`dotnet sln list`).

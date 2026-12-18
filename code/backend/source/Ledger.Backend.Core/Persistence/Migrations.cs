@@ -72,15 +72,17 @@ public sealed class M001_CreateSchema : Migration
 [Migration(20260101002, "Seed initial ledger")]
 public sealed class M002_SeedLedger : Migration
 {
-    // Identity on a fresh database yields id = 1 and keeps the sequence ahead of the seeded row.
     public override void Up()
     {
         Execute.Sql("""
-            WITH l AS (
-                INSERT INTO "Ledgers" (currency, created_at, updated_at) VALUES ('EUR', now(), now()) RETURNING id
-            )
+            INSERT INTO "Ledgers" (id, currency, created_at, updated_at)
+            OVERRIDING SYSTEM VALUE
+            VALUES (1, 'EUR', now(), now());
+
+            SELECT setval(pg_get_serial_sequence('"Ledgers"', 'id'), (SELECT max(id) FROM "Ledgers"));
+
             INSERT INTO "LedgerState" (ledger_id, booked, reserved, created_at, updated_at)
-            SELECT id, 100000, 0, now(), now() FROM l;
+            VALUES (1, 100000, 0, now(), now());
             """);
     }
 
@@ -89,6 +91,38 @@ public sealed class M002_SeedLedger : Migration
         Execute.Sql("""
             DELETE FROM "LedgerState" WHERE ledger_id = 1;
             DELETE FROM "Ledgers" WHERE id = 1;
+            """);
+    }
+}
+
+[Migration(20260101003, "Journal integrity")]
+public sealed class M003_JournalIntegrity : Migration
+{
+    public override void Up()
+    {
+        Execute.Sql("""
+            CREATE UNIQUE INDEX ux_ledgerjournal_suspense ON "LedgerJournal" (transaction_id) WHERE operation = 'Suspense';
+            CREATE UNIQUE INDEX ux_ledgerjournal_final ON "LedgerJournal" (transaction_id) WHERE operation IN ('Commit', 'Unwind');
+
+            CREATE FUNCTION ledgerjournal_append_only() RETURNS trigger AS $$
+            BEGIN
+                RAISE EXCEPTION 'LedgerJournal is append-only' USING ERRCODE = '23514';
+            END;
+            $$ LANGUAGE plpgsql;
+
+            CREATE TRIGGER tr_ledgerjournal_append_only
+                BEFORE UPDATE OR DELETE ON "LedgerJournal"
+                FOR EACH ROW EXECUTE FUNCTION ledgerjournal_append_only();
+            """);
+    }
+
+    public override void Down()
+    {
+        Execute.Sql("""
+            DROP TRIGGER tr_ledgerjournal_append_only ON "LedgerJournal";
+            DROP FUNCTION ledgerjournal_append_only();
+            DROP INDEX ux_ledgerjournal_final;
+            DROP INDEX ux_ledgerjournal_suspense;
             """);
     }
 }

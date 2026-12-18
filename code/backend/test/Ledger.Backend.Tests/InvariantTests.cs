@@ -201,4 +201,31 @@ public sealed class InvariantTests(PostgresFixture db) : EngineTestBase(db)
             ("Commit", 900L, 50L),
             ("Unwind", 900L, 0L));
     }
+
+    // INV-7 (database level)
+    [Fact]
+    public async Task Inv7_db_rejects_update_and_delete_of_journal_rows()
+    {
+        var id = await CreateLedgerAsync(booked: 1000);
+        await SuspendOkAsync(id, NewRef(), 10);
+
+        await AssertDbRejectsAsync("""UPDATE "LedgerJournal" SET amount = 1 WHERE ledger_id = @l""", ("l", id));
+        await AssertDbRejectsAsync("""DELETE FROM "LedgerJournal" WHERE ledger_id = @l""", ("l", id));
+    }
+
+    // INV-8 (database level)
+    [Fact]
+    public async Task Inv8_db_rejects_a_second_suspense_row_and_a_second_final_row()
+    {
+        var id = await CreateLedgerAsync(booked: 1000);
+        var reference = NewRef();
+        await SuspendOkAsync(id, reference, 10);
+        await Engine.CommitAsync(id, reference);
+        var transactionId = (await JournalAsync(id)).First().TransactionId;
+        const string insert =
+            """INSERT INTO "LedgerJournal" (ledger_id, transaction_id, operation, amount, booked_after, reserved_after, created_at) VALUES (@l, @t, @o, 10, 0, 0, now())""";
+
+        await AssertDbRejectsAsync(insert, ("l", id), ("t", transactionId), ("o", "Suspense"));
+        await AssertDbRejectsAsync(insert, ("l", id), ("t", transactionId), ("o", "Unwind"));
+    }
 }

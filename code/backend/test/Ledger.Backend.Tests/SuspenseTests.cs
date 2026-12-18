@@ -188,4 +188,16 @@ public sealed class SuspenseTests(PostgresFixture db) : EngineTestBase(db)
         r.Case().Should().BeOfType<Created>();
         (await SnapshotAsync(id)).AvailableMinor.Should().Be(1);
     }
+
+    [Fact]
+    public async Task Ledger_without_state_row_is_a_data_error_not_insufficient_funds()
+    {
+        var id = await ScalarAsync<long>(
+            """INSERT INTO "Ledgers" (currency, created_at, updated_at) VALUES ('EUR', now(), now()) RETURNING id""");
+
+        var act = () => Engine.SuspenseAsync(id, NewRef(), 10);
+
+        await act.Should().ThrowAsync<InvalidOperationException>();
+        (await TransactionCountAsync(id)).Should().Be(0);
+    }
 }

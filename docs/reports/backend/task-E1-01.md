@@ -42,3 +42,7 @@ E1-01: engine test project (operations, invariants, concurrency, durability, log
 ## Handoff notes
 - Backend must match csproj TFM/LangVersion; adjust test csproj if source uses another.
 - Docker required for tests.
+
+## Update after review (supervisor)
+Final state after the fixes of the stage 1 review findings: `./verify.sh` exit 0, 91 tests, 91 passed, 0 failed, TRX `TestResults/backend.trx`.
+Result lines above (81/87 total, red) describe the state before E1-03 and E1-04. Added in the fixes: `Inv7_db_rejects_update_and_delete_of_journal_rows`, `Inv8_db_rejects_a_second_suspense_row_and_a_second_final_row`, `Ledger_without_state_row_is_a_data_error_not_insufficient_funds`, `Seed_ledger_has_id_1_and_the_initial_balances`.

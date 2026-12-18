@@ -53,8 +53,8 @@ Every table has a surrogate primary key `id` and `created_at`, `updated_at` (`ti
 - Holds the current state of each transaction.
 
 **LedgerJournal**: `id` (PK, identity), `ledger_id` (FK Ledgers), `transaction_id` (FK LedgerTransactions), `operation` (text: `Suspense`/`Commit`/`Unwind`), `amount` (bigint), `booked_after` (bigint), `reserved_after` (bigint), `created_at`.
-- Append-only: rows are never updated or deleted.
-- One row per successful state change. Replays and rejected operations write nothing.
+- Append-only: rows are never updated or deleted. The database rejects `UPDATE` and `DELETE` (trigger, SQLSTATE 23514).
+- One row per successful state change. Replays and rejected operations write nothing. Partial unique indexes on `(transaction_id)` allow one `Suspense` row and at most one `Commit`/`Unwind` row per transaction.
 
 ## 5. Invariants
 
@@ -87,7 +87,7 @@ Common order for 6.2-6.4 (the only order, no other is allowed):
 2. `INSERT INTO LedgerTransactions (ledger_id, reference, amount, status, created_at, updated_at) VALUES (@ledger_id, @reference, @amount, 'Suspense', now(), now()) ON CONFLICT (ledger_id, reference) DO NOTHING RETURNING id`.
 3. No row returned (reference exists): read `reference`, `amount`, `status` of the existing row. Same amount: roll back, `Replayed(transaction)` in its current status (even if final). Different amount: roll back, `Conflict(ReferenceReuse)`.
 4. Row returned: `UPDATE LedgerState SET reserved = reserved + @amount, updated_at = now() WHERE ledger_id = @ledger_id AND booked - reserved >= @amount RETURNING booked, reserved`. This reduces `available` by `amount`; `booked` is unchanged.
-5. No row returned (insufficient funds): roll back (the insert from step 2 disappears), `Conflict(InsufficientFunds)`.
+5. No row returned (insufficient funds): roll back (the insert from step 2 disappears), `Conflict(InsufficientFunds)`. If the `LedgerState` row of the ledger does not exist, this is a data error: throw `InvalidOperationException` (rolled back), the same as in Commit and Unwind.
 6. `INSERT INTO LedgerJournal` with `transaction_id` from step 2, operation `Suspense`, `amount`, `booked_after`, `reserved_after` from step 4.
 7. Commit. Result `Created(transaction)`.
 
@@ -111,7 +111,7 @@ Common order for 6.2-6.4 (the only order, no other is allowed):
 Reads `Ledgers` and `LedgerState`. Ledger missing: `LedgerNotFound`. Otherwise `LedgerSnapshot` (currency, booked, reserved, available).
 
 ### 6.6 ListTransactions(ledgerId)
-Ledger missing: `LedgerNotFound`. Otherwise all transactions of the ledger with `reference`, `amount`, `status`.
+Ledger missing: `LedgerNotFound`. Otherwise all transactions of the ledger with `reference`, `amount`, `status`. The ledger check and the list are read in one `REPEATABLE READ` transaction.
 
 ## 7. Concurrency and durability
 
@@ -202,7 +202,7 @@ public static class LedgerMigrator
 }
 ```
 
-`Migrate` applies all FluentMigrator migrations and is safe to call repeatedly. The migrations create the schema, and one seed migration inserts the ledger: `Ledgers` row with `id = 1`, `currency = 'EUR'`, and `LedgerState` row with `ledger_id = 1`, `booked = 100000`, `reserved = 0`. Migrations run once per database, so a restart does not reset the balances. Tests that need their own ledger insert additional rows directly with SQL (tables and columns from section 4): one `Ledgers` row (`currency = 'EUR'`, a new id) and one `LedgerState` row with the `booked` and `reserved` the test needs. Tests must not rely on the seeded ledger `id = 1` being unchanged.
+`Migrate` applies all FluentMigrator migrations and is safe to call repeatedly. The migrations create the schema, and one seed migration inserts the ledger: `Ledgers` row with explicit `id = 1` (the identity sequence is moved past it), `currency = 'EUR'`, and `LedgerState` row with `ledger_id = 1`, `booked = 100000`, `reserved = 0`. Migrations run once per database, so a restart does not reset the balances. Tests that need their own ledger insert additional rows directly with SQL (tables and columns from section 4): one `Ledgers` row (`currency = 'EUR'`, a new id) and one `LedgerState` row with the `booked` and `reserved` the test needs. Tests must not rely on the seeded ledger `id = 1` being unchanged.
 
 ### 10.4 Logging (NFR-04)
 One entry per outcome, message template exactly:

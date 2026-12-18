@@ -34,3 +34,7 @@ E1-02: domain types, unions, engine skeleton with guard clauses
 ## Handoff notes
 - Unions use `public union X(A, B);` (C# preview, `LangVersion preview`).
 - Guards run synchronously before any database work, in order: reference null, reference blank, amount, ledgerId.
+
+## Update after review (supervisor)
+Final state after the fixes of the stage 1 review findings: `./verify.sh` exit 0, 91 tests, 91 passed, 0 failed, TRX `TestResults/backend.trx`.
+Numbers above (81 total, 81 failed) are from the moment of E1-02. `LedgerMigrator.Migrate` and the files `Persistence/LedgerSql.cs`, `LedgerStore.cs`, `Migrations.cs` belong to E1-03; the engine operations belong to E1-04.

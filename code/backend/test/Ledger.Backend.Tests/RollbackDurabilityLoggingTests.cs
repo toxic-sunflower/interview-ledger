@@ -136,6 +136,14 @@ public sealed class MigrationTests(PostgresFixture db) : EngineTestBase(db)
     }
 
     [Fact]
+    public async Task Seed_ledger_has_id_1_and_the_initial_balances()
+    {
+        (await ScalarAsync<long>("""SELECT booked FROM "LedgerState" WHERE ledger_id = 1""")).Should().Be(100_000);
+        (await ScalarAsync<long>("""SELECT reserved FROM "LedgerState" WHERE ledger_id = 1""")).Should().Be(0);
+        (await CreateLedgerAsync()).Should().BeGreaterThan(1);
+    }
+
+    [Fact]
     public async Task Migrate_does_not_reset_balances()
     {
         var id = await CreateLedgerAsync(booked: 777, reserved: 7);
