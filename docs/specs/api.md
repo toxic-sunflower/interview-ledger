@@ -51,12 +51,12 @@ Calls:
 
 The API validates all client input with FluentValidation before calling the engine. Invalid input returns 400 with the list of invalid fields and messages (section 6), and the engine is not called.
 
-- Body of `POST /api/suspenses` must be a JSON object with `reference` (string) and `amountMinor` (integer).
+- The request contract of `POST /api/suspenses` is a typed model `{ string Reference, long AmountMinor }` bound by the standard JSON deserializer. FluentValidation validates this model. The API does not parse the body by hand and does not use `JsonElement`.
 - Missing body, empty body, malformed JSON, wrong content type: 400 with a generic message (no parser details).
 - Body larger than `Api:MaxRequestBodyBytes` (default 4096), or a body that cannot be read (connection aborted, malformed transfer): 400 `invalid_request` with a generic message. Reading errors (`BadHttpRequestException`) are handled where the body is parsed and never become 500.
 - Missing field, `null` field: 400, reported for that field.
 - `reference`: not null, not empty, not whitespace, length at most `Api:MaxReferenceLength` (default 200).
-- `amountMinor`: a JSON integer literal that fits `long`, greater than zero, at most `Api:MaxAmountMinor` (default 1000000000000, that is 10^12 minor units). The limit only guards against overflow; an amount above the available funds but within the limit is a business rejection (409 `insufficient_funds`), not 400. A string (`"20000"`), a number with a fraction or exponent (`200.5`, `2e4`), `true`, an object or an array: 400. A value above `long` range: 400.
+- `amountMinor`: `long`, greater than zero, at most `Api:MaxAmountMinor` (default 1000000000000, that is 10^12 minor units). The limit only guards against overflow; an amount above the available funds but within the limit is a business rejection (409 `insufficient_funds`), not 400. A value that cannot be deserialized into `long` (a string `"20000"`, a number with a fraction or exponent `200.5`, `2e4`, `true`, an object, an array, a value above `long` range) is a body that cannot be parsed: 400 `invalid_request` with a generic message, `errors` absent (same as malformed JSON). A missing field is the default value of the model and is reported by the validator for that field.
 - `{reference}` in the path of commit and unwind: not whitespace, length at most `Api:MaxReferenceLength`. Violation: 400. An empty segment (`/api/suspenses//commit`, `/api/suspenses//unwind`, with `POST`) matches no route, so a small middleware before routing answers it with 400 `invalid_request` and `errors.reference`.
 - Each violation produces a message naming the field and the rule (for example `amountMinor must be greater than 0`, `reference must not be empty`).
 - Validation is the only place where client input limits are enforced; the engine only has guard clauses (a thrown guard exception is a bug and becomes 500).
