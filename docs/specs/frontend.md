@@ -38,6 +38,7 @@ Three values with the exact visible labels `Booked balance`, `Reserved balance`,
 
 ### 4.2 Create form (FR-02)
 - Input labeled `Reference` (text) and input labeled `Amount` (euros, decimal with up to two digits, for example `200.00`), button with the text `Create suspense`.
+- The unit is visible next to the `Amount` input: a separate text `EUR` (not part of the label `Amount`) and the placeholder `0.00`. The BRD does not state the unit; the README states it too.
 - Submit calls `POST /api/suspenses` with `amountMinor` = euros converted to integer cents without floating point arithmetic (string parsing).
 - Client checks before sending (messages shown next to the field): reference not empty; amount is a positive decimal with at most two fraction digits. Anything else is left to the API.
 - After success: the form is cleared, balances and transactions are reloaded.

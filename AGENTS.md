@@ -32,5 +32,6 @@ Reviewer: Findings (file:line + severity), Verdict (ACCEPT/REJECT), IDs.
 
 ## 3. Definition of Done
 - Done = Prompt items implemented + tests pass + `./verify.sh` exits 0 + report written.
+- Every check named in the task (a `Check:` line) is a command you must run. Start whatever it needs (PostgreSQL in Docker, the API) yourself, then stop it. The report lists each check with the command and its output. A check that was not run means the task is not done: report `BLOCKED` with the reason, never "done, not checked".
 - Accepted = `./verify.sh` exits 0 (supervisor run) + Reviewer ACCEPT + `git status` matches report.
 - The build never fails. Tester tasks: a red suite on unimplemented behavior is expected (runtime failures only); exit-0 gate applies to Dev tasks.

@@ -6,6 +6,7 @@ using Ledger.Backend.Core;
 using Ledger.Backend.Core.Persistence;
 using Npgsql;
 using Serilog;
+using Serilog.Events;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -37,9 +38,29 @@ var app = builder.Build();
 
 LedgerMigrator.Migrate(connectionString);
 
-app.UseSerilogRequestLogging();
+app.UseSerilogRequestLogging(options => options.GetLevel = (httpContext, _, ex) =>
+    httpContext.Request.Path == "/health"
+        ? LogEventLevel.Verbose
+        : ex != null || httpContext.Response.StatusCode >= 500
+            ? LogEventLevel.Error
+            : LogEventLevel.Information);
 app.UseCors();
 app.UseExceptionHandler();
+app.Use(async (context, next) =>
+{
+    var request = context.Request;
+    if (HttpMethods.IsPost(request.Method)
+        && request.Path.Value is { } path
+        && (path.TrimEnd('/').Equals("/api/suspenses//commit", StringComparison.OrdinalIgnoreCase)
+            || path.TrimEnd('/').Equals("/api/suspenses//unwind", StringComparison.OrdinalIgnoreCase)))
+    {
+        var validation = context.RequestServices.GetRequiredService<RequestValidation>();
+        var input = await validation.ValidateReferenceAsync("", context.RequestAborted);
+        await input.Error!.ExecuteAsync(context);
+        return;
+    }
+    await next();
+});
 app.UseApiSwagger();
 
 app.MapGet("/health", () => Results.Ok()).ExcludeFromDescription();
