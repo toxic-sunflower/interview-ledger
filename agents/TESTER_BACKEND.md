@@ -1,4 +1,4 @@
-# Role: Tester
+# Role: Backend Tester
 ## Write Boundary
 - `code/backend/test/**`
 - `code/e2e/**`

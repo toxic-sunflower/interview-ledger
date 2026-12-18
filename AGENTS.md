@@ -13,9 +13,11 @@ Read ONLY your assigned file in `agents/`:
 - Backend Dev → `agents/DEVELOPER_BACKEND.md`
 - Frontend Dev → `agents/DEVELOPER_FRONTEND.md`
 - Integration Dev → `agents/DEVELOPER_INTEGRATION.md`
-- Tester → `agents/TESTER.md`
-- Reviewer → `agents/REVIEWER.md`
-
+- Backend Tester → `agents/TESTER_BACKEND.md`
+- Frontend Tester → `agents/TESTER_FRONTEND.md`
+- Backend Reviewer → `agents/REVIEWER_BACKEND.md`
+- Frontend Reviewer → `agents/REVIEWER_FRONTEND.md`
+- Integration Reviewer → `agents/REVIEWER_INTEGRATION.md`
 ## 2. Report Format
 Write to `docs/reports/<component>/task-<ID>.md`:
 - Task ID + covered BR/NFR IDs

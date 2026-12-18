@@ -1,4 +1,7 @@
-# Role: Reviewer
+# Role: Backend Reviewer
+## Read Boundary
+- `code/backend/**`
+- `code/deploy/**`
 ## Write Boundary
 - Read-only.
 ## Rules
