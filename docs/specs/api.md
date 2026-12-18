@@ -53,10 +53,11 @@ The API validates all client input with FluentValidation before calling the engi
 
 - Body of `POST /api/suspenses` must be a JSON object with `reference` (string) and `amountMinor` (integer).
 - Missing body, empty body, malformed JSON, wrong content type: 400 with a generic message (no parser details).
+- Body larger than `Api:MaxRequestBodyBytes` (default 4096), or a body that cannot be read (connection aborted, malformed transfer): 400 `invalid_request` with a generic message. Reading errors (`BadHttpRequestException`) are handled where the body is parsed and never become 500.
 - Missing field, `null` field: 400, reported for that field.
 - `reference`: not null, not empty, not whitespace, length at most `Api:MaxReferenceLength` (default 64).
 - `amountMinor`: a JSON integer literal that fits `long`, greater than zero, at most `Api:MaxAmountMinor` (default 100000). A string (`"20000"`), a number with a fraction or exponent (`200.5`, `2e4`), `true`, an object or an array: 400. A value above `long` range: 400.
-- `{reference}` in the path of commit and unwind: not empty, not whitespace, length at most `Api:MaxReferenceLength`. Violation: 400.
+- `{reference}` in the path of commit and unwind: not whitespace, length at most `Api:MaxReferenceLength`. Violation: 400. An empty segment (`/api/suspenses//commit`) matches no route and returns the default 404.
 - Each violation produces a message naming the field and the rule (for example `amountMinor must be greater than 0`, `reference must not be empty`).
 - Validation is the only place where client input limits are enforced; the engine only has guard clauses (a thrown guard exception is a bug and becomes 500).
 
@@ -83,6 +84,7 @@ Content type `application/problem+json` (RFC 7807 `ProblemDetails`):
 {"type":"about:blank","title":"Insufficient funds","status":409,"code":"insufficient_funds"}
 ```
 
+- Additional standard `ProblemDetails` fields (for example `traceId`) may be present; they carry no internal details.
 - 400 additionally contains `errors`: an object from field name (`reference`, `amountMinor`) to an array of messages. For a body that cannot be parsed, `errors` is absent.
 - `code` is one of: `invalid_request`, `not_found`, `reference_conflict`, `insufficient_funds`, `final_state_conflict`, `internal_error`. 400 always uses `invalid_request`.
 - Bodies never contain stack traces, exception messages, SQL, connection strings or parser details (NFR-03). 500 uses the fixed title `Internal error`.
@@ -111,10 +113,10 @@ Content type `application/problem+json` (RFC 7807 `ProblemDetails`):
 ## 10. Configuration and startup
 
 - `ConnectionStrings:Ledger`: PostgreSQL connection string. The API builds `NpgsqlDataSource` from it and registers `ILedgerEngine` (`LedgerEngine`) in DI.
-- `Ledger:Id`, `Api:MaxReferenceLength`, `Api:MaxAmountMinor`, Serilog settings.
+- `Ledger:Id`, `Api:MaxReferenceLength`, `Api:MaxAmountMinor`, `Api:MaxRequestBodyBytes`, Serilog settings.
 - `Program` is declared `public partial class Program` so that tests can host the application with `WebApplicationFactory<Program>`. All settings can be overridden by configuration (environment variables, in-memory configuration).
 - `GET /health` returns 200 with no body once the application is running.
-- CORS: allowed origins from `Api:AllowedOrigins` (default `http://localhost:3000`), any method and header.
+- CORS: allowed origins from `Api:AllowedOrigins` (default `http://localhost:3000`), any method and header. The CORS middleware runs before the exception handler, so error responses, including 500, carry the CORS headers and the browser can read them.
 - At startup, before the application starts listening, the API applies the schema migrations (`LedgerMigrator.Migrate`, engine spec 10.3). If migration fails, the application exits with an error.
 - The ledger with its initial balance (`Ledgers` id 1, EUR; `LedgerState` booked 100000, reserved 0) is created by the seed migration (engine spec 10.3). `Ledger:Id` defaults to 1.
 

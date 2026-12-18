@@ -41,7 +41,8 @@ Source: `docs/CBS_Ledger_Interview_Candidate_BRD_v1_7.docx`.
 - Blank reference, whitespace reference, missing reference, `null` reference, reference longer than the limit.
 - Missing `amountMinor`, `null`, string `"20000"`, `200.5`, `2e4`, `0`, negative, above the limit, above `long` range, `true`, object, array.
 - Empty body, no body, malformed JSON, wrong content type.
-- Blank or too long reference in the path of commit and unwind.
+- Whitespace-only (`%20`) or too long reference in the path of commit and unwind: 400. An empty path segment (`/api/suspenses//commit`): 404.
+- Body above `Api:MaxRequestBodyBytes`, and a body aborted before it is complete: 400 `invalid_request`, never 500.
 - Every 400 response has `application/problem+json`, `code` equal to `invalid_request`, and for field errors an `errors` object naming the field.
 - After every invalid request the ledger is unchanged.
 
@@ -56,6 +57,7 @@ Source: `docs/CBS_Ledger_Interview_Candidate_BRD_v1_7.docx`.
 - Error bodies (400, 404, 409, 500) contain none of: `Exception`, `Npgsql`, `at Ledger.`, `SELECT`, `INSERT`, `UPDATE`, connection string text.
 - 500 path: when the database is unavailable (stop the container in a dedicated test), the response is 500 `internal_error` with the fixed title, and the service answers normally after the database returns. Skipped when `LEDGER_API_URL` is set.
 - Unknown route 404, unsupported method 405.
+- With the header `Origin: http://localhost:3000`, error responses (400, 404, 409, 500) carry `Access-Control-Allow-Origin`.
 - Durability: after a successful operation, creating a new `WebApplicationFactory` instance on the same database shows the same balances and transactions (restart). Skipped when `LEDGER_API_URL` is set.
 - `GET /health` returns 200.
 
