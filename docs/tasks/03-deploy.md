@@ -46,7 +46,7 @@ D3-01, D3-02, D3-03, D3-05, D3-04. Preconditions: stage 2 accepted (A2-05) and f
 ## D3-05 Integration: Docker-only tests and restart policy
 - Role: Integration Dev. Boundary: `docker-compose.yml`, `code/deploy/**`.
 - Add the `restart: unless-stopped` policy to all services and the `tests` service (spec 3 and 6).
-- Check: run `docker compose --profile test run --rm tests` with `dotnet` removed from `PATH`; it exits 0 and writes `./TestResults/backend.trx`. Then `docker kill` the API container of the running stack and confirm that it is running again within 60 seconds.
+- Check: run `docker compose --profile test run --rm tests` with `dotnet` removed from `PATH`; it exits 0 and writes `./TestResults/backend.trx`. Then, in the running stack, kill the API process from outside Docker (`docker run --rm --pid=host --privileged alpine kill -9 $(docker inspect -f '{{.State.Pid}}' <api container>)`; `docker kill` does not work here, Docker treats it as a manual stop and skips the restart policy) and confirm that the container is running and healthy again within 60 seconds.
 - Done: the checks above are run and their output is in the report.
 
 ## D3-05R Integration Reviewer: review of D3-05
