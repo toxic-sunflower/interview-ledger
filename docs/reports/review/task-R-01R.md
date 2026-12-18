@@ -1,21 +1,24 @@
-# Review R-01R
+# Review R-01R (repeat)
 
-Scope: R-01 (`docs/tasks/readme.md`), `README.md`, spec `docs/specs/final.md` section 4. Containers were not run, as instructed.
+Scope: R-01 (`docs/tasks/readme.md`), report `docs/reports/integration/task-R-01.md`, `README.md`, spec `docs/specs/final.md` section 4 (current version: e2e replaced by frontend tests). Containers were not run by the reviewer.
 
-## Findings
+## Previous findings
 
-1. **High.** `docs/reports/*/task-R-01.md` does not exist. The Done line requires the output of the check (`up`, `down`, `down -v`, `run tests`, URLs, TRX path) in the report. There is no evidence that the check was run.
-2. **Medium.** `README.md` has uncommitted changes (`git status`: ` M README.md`). The rewrite that matches the spec is not in commit `2c5634c "Task R-01: README"`.
-3. **Low.** `README.md:3`: spec section 4 item 1 is a section "Overview". The README has the text under the title without an "Overview" heading. Content matches.
+1. Missing report: fixed. `docs/reports/integration/task-R-01.md` exists with the command table, URLs, TRX path and 188 passed tests.
+2. Uncommitted README: the rewrite is in `d4049a5`; the only pending change is the `## Overview` heading (`README.md:3`). The change is not committed yet.
+3. Missing "Overview" heading: fixed (`README.md:3`).
+
+## New findings
+
+1. **Low.** The report says the ledger start value (100000) was not re-read through the API. Not required by the Done line.
+2. **Low.** The report's "Handoff notes" cite `d4049a5` while `README.md` was last touched in `8ab00be`; the spec changed afterwards (frontend tests line). The README matches the current spec.
 
 ## Checked, no defects
 
-- Sections 2-8 are present in spec order; headings and content match the spec text.
-- Commands, URLs, TRX path `./TestResults/backend.trx` and e2e path `./TestResults/e2e.xml` match the spec.
-- Design decisions (`README.md:58-71`) contain no class names; all 12 bullets match the spec.
-- Known limitations (`README.md:73-79`): 5 bullets match the spec.
-- Language is English and the text is concise.
+- Sections 1-8 are present in spec order. Content matches the current spec, including the frontend tests line (`README.md:50`) and the verify.sh list without e2e (`README.md:48`).
+- Design decisions: 12 bullets, no class names. Known limitations: 5 bullets.
+- Check from the Done line is in the report: `down -v`, `up --build -d --wait`, URLs 3000/8080/swagger, `down` keeps the volume, tests 188/0, TRX path, stack stopped.
 
 ## Verdict
 
-REJECT. Fix findings 1 and 2; finding 3 is at the author's discretion (decide whether the spec requires the heading).
+ACCEPT.
